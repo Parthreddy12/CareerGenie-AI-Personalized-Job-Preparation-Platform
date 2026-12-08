@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CareerGenie AI - Resume Analysis</title>
-    <link rel="stylesheet" href="src/resume.css">
+    <link rel="stylesheet" href="css/resume.css">
 
 </head>
 
@@ -29,10 +29,10 @@
 
         <aside class="sidebar">
             <a href="home.html">
-            <div class="menu">
-                🏠 &nbsp; Home
-            </div>
-        </a>
+                <div class="menu">
+                    🏠 &nbsp; Home
+                </div>
+            </a>
 
             <div class="menu active">
                 📄 &nbsp; Resume Analysis
@@ -127,6 +127,13 @@
                             </label>
 
                             <input type="file" id="resumeFile" accept=".pdf,.doc,.docx">
+
+                            <button type="button" id="uploadBtn" class="choose-btn">
+                                Upload Resume
+                            </button>
+
+                            <p id="uploadStatus"></p>
+
 
                             <div class="file-name" id="fileName">
                             </div>
@@ -297,59 +304,81 @@
 
     <script>
 
-        /* Resume file selection */
 
-        const resumeFile =
-            document.getElementById("resumeFile");
+const resumeFile = document.getElementById("resumeFile");
+const fileName = document.getElementById("fileName");
+const uploadBtn = document.getElementById("uploadBtn");
+const uploadStatus = document.getElementById("uploadStatus");
 
-        const fileName =
-            document.getElementById("fileName");
+// Display selected filename
+resumeFile.addEventListener("change", function () {
 
+    if (this.files.length > 0) {
+        fileName.textContent =
+            "Selected: " + this.files[0].name;
 
-        resumeFile.addEventListener("change", function () {
+        uploadStatus.textContent = "";
+    }
 
-            if (this.files.length > 0) {
+});
 
-                fileName.innerHTML =
-                    "Selected: " + this.files[0].name;
+// Upload resume to Flask
+uploadBtn.addEventListener("click", async function () {
 
+    const file = resumeFile.files[0];
+
+    if (!file) {
+        uploadStatus.textContent =
+            "Please select a resume first.";
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("resume", file);
+
+    uploadBtn.disabled = true;
+    uploadBtn.textContent = "Uploading...";
+
+    uploadStatus.textContent = "Please wait...";
+
+    try {
+
+        const response = await fetch(
+            "http://127.0.0.1:5000/api/upload-resume",
+            {
+                method: "POST",
+                body: formData
             }
+        );
 
-        });
+        const result = await response.json();
 
-
-        /* Sample resume */
-
-        function useSample() {
-
-            fileName.innerHTML =
-                "Sample_Resume.pdf selected";
-
+        if (!response.ok) {
+            throw new Error(result.message);
         }
 
+        uploadStatus.textContent =
+            result.message;
 
-        /* Detailed analysis */
+        console.log("Upload result:", result);
 
-        function viewAnalysis() {
+    } catch (error) {
 
-            alert(
-                "Detailed Resume Analysis will open here."
-            );
+        uploadStatus.textContent =
+            "Upload failed: " + error.message;
 
-        }
-        function toggleJobPreparation() {
+        console.error(error);
 
-            const submenu =
-                document.getElementById("jobSubmenu");
+    } finally {
 
-            const arrow =
-                document.getElementById("jobArrow");
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = "Upload Resume";
 
-            submenu.classList.toggle("show");
+    }
 
-            arrow.classList.toggle("rotate");
+});
 
-        }
 
     </script>
 

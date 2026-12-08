@@ -326,6 +326,15 @@ nav {
     color: inherit;
 }
 
+.features-cards > a {
+    display: flex;
+}
+
+.features-cards > a .card {
+    width: 100%;
+    height: 100%;
+}
+
 .card:hover i {
     color: white;
 }
@@ -381,3 +390,6 @@ nav {
     }
 
 }
+/* .cg-intro-seen #cg-intro {
+    display: none !important;
+} */

@@ -6,9 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CareerGenie AI</title>
 
-    <link rel="stylesheet" href="src/home.css">
-    <link rel="stylesheet" href="src/assistant-logo.css">
+    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="css/assistant-logo.css">
+    <link rel="stylesheet" href="css/intro.css">
 
+
+
+    <script>
+        try {
+            if (localStorage.getItem("careergenie_intro_completed") === "true") {
+                document.documentElement.classList.add("cg-intro-seen");
+            }
+        } catch (error) {
+            console.warn("Intro preference could not be read.", error);
+        }
+    </script>
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
@@ -16,6 +28,13 @@
 </head>
 
 <body>
+
+<div id="cg-intro">
+    <h1 class="cg-intro-title">
+        CareerGenie <span>AI</span>
+    </h1>
+</div>
+
 
 
     <nav>
@@ -122,6 +141,28 @@
 
     </section>
 
+
+<script>
+    const intro = document.getElementById("cg-intro");
+
+    if (intro && !document.documentElement.classList.contains("cg-intro-seen")) {
+        try {
+            // Save the completed/played state before starting.
+            // A refresh during the intro will not replay it.
+            localStorage.setItem("careergenie_intro_completed", "true");
+        } catch (error) {
+            console.warn("Intro preference could not be saved.", error);
+        }
+
+        // Fade away after 4.4 seconds.
+        // The 0.6-second fade makes the total about 5 seconds.
+        window.setTimeout(() => {
+            intro.classList.add("cg-intro-hide");
+        }, 4400);
+    }
+</script>
+</body>
+</html>
 
 </body>
 

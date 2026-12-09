@@ -726,3 +726,33 @@ nav {
         will-change: auto;
     }
 }
+
+/* Make anchor cards behave like normal cards */
+
+a.cg-3d-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+/* Explore link */
+
+.cg-3d-card .card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-top: 18px;
+
+    color: #00eaff;
+    font-size: 14px;
+    font-weight: 600;
+
+    transition: 0.3s ease;
+}
+
+.cg-3d-card:hover .card-link {
+    gap: 16px;
+    text-shadow: 0 0 12px rgba(0, 217, 255, 0.5);
+}

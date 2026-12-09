@@ -403,59 +403,84 @@ nav {
    CAREERGENIE AI - REUSABLE 3D GLASS CARDS
 ========================================== */
 
+/* ==============================================
+   CAREERGENIE AI - PREMIUM 3D GLASSMORPHISM CARDS
+================================================ */
+
+/* MAIN CARD */
+
 .cg-3d-card {
     --glow-x: 50%;
     --glow-y: 50%;
 
     position: relative;
+    isolation: isolate;
     overflow: hidden;
 
-    background: linear-gradient(145deg,
-            rgba(22, 36, 60, 0.95),
-            rgba(9, 18, 34, 0.98));
+    background:
+        radial-gradient(
+            circle at 100% 0%,
+            rgba(0, 217, 255, 0.24),
+            transparent 45%
+        ),
+        linear-gradient(
+            145deg,
+            #172438 0%,
+            #101827 55%,
+            #0b1220 100%
+        );
 
-    border: 1px solid rgba(0, 217, 255, 0.18);
-    border-radius: 18px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 22px;
 
     transform-style: preserve-3d;
+    transform-origin: center;
+
     will-change: transform;
 
     transition:
         transform 0.18s ease-out,
-        border-color 0.3s ease,
-        box-shadow 0.3s ease;
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
 
     box-shadow:
-        0 15px 35px rgba(0, 0, 0, 0.3),
+        0 20px 50px rgba(0, 0, 0, 0.35),
         inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-/* BLUE GLOW */
+
+/* ==============================================
+   MOUSE FOLLOW GLOW
+================================================ */
 
 .cg-3d-card::before {
     content: "";
 
     position: absolute;
-    width: 220px;
-    height: 220px;
+    inset: 0;
 
-    left: var(--glow-x);
-    top: var(--glow-y);
-
-    transform: translate(-50%, -50%);
-
-    background: radial-gradient(circle,
-            rgba(37, 99, 235, 0.24),
-            rgba(0, 217, 255, 0.08) 45%,
-            transparent 70%);
+    background: radial-gradient(
+        circle 180px at var(--glow-x) var(--glow-y),
+        rgba(0, 217, 255, 0.20),
+        transparent 75%
+    );
 
     opacity: 0;
+
     pointer-events: none;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.35s ease;
+
     z-index: 0;
 }
 
-/* TOP LIGHT REFLECTION */
+.cg-3d-card:hover::before {
+    opacity: 1;
+}
+
+
+/* ==============================================
+   GLASS REFLECTION
+================================================ */
 
 .cg-3d-card::after {
     content: "";
@@ -463,61 +488,241 @@ nav {
     position: absolute;
     inset: 0;
 
-    background: linear-gradient(125deg,
-            rgba(255, 255, 255, 0.08),
-            transparent 35%,
-            transparent 70%,
-            rgba(0, 217, 255, 0.04));
+    background: linear-gradient(
+        125deg,
+        rgba(255, 255, 255, 0.08),
+        transparent 35%,
+        transparent 70%,
+        rgba(0, 217, 255, 0.04)
+    );
 
     pointer-events: none;
     z-index: 0;
 }
 
-/* HOVER EFFECT */
+
+/* ==============================================
+   HOVER EFFECT
+================================================ */
 
 .cg-3d-card:hover {
     border-color: rgba(0, 217, 255, 0.65);
 
     box-shadow:
-        0 22px 45px rgba(0, 0, 0, 0.4),
-        0 0 25px rgba(37, 99, 235, 0.16),
+        0 25px 55px rgba(0, 0, 0, 0.4),
+        0 0 25px rgba(0, 217, 255, 0.12),
+        0 0 45px rgba(37, 99, 235, 0.08),
         inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-.cg-3d-card:hover::before {
-    opacity: 1;
-}
 
-/* KEEP CARD CONTENT ABOVE GLOW */
+/* ==============================================
+   CARD CONTENT LAYER
+================================================ */
 
-.cg-3d-card>* {
+.cg-3d-card > * {
     position: relative;
     z-index: 1;
 }
 
-/* FLOATING ICONS */
 
-.cg-3d-card .icon,
+/* ==============================================
+   ICON CONTAINER
+================================================ */
+
 .cg-3d-card .card-icon {
+    width: 78px;
+    height: 78px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    background: rgba(0, 217, 255, 0.09);
+
+    border: 1px solid rgba(0, 217, 255, 0.35);
+
+    border-radius: 23px;
+
+    color: #00eaff;
+    font-size: 32px;
+
+    box-shadow:
+        0 0 25px rgba(0, 217, 255, 0.08),
+        inset 0 0 15px rgba(0, 217, 255, 0.04);
+
     transform: translateZ(35px);
-    transition: transform 0.3s ease;
+
+    transition:
+        border-color 0.35s ease,
+        background 0.35s ease,
+        box-shadow 0.35s ease,
+        transform 0.35s ease;
 }
 
-.cg-3d-card:hover .icon,
+
+/* ==============================================
+   FLOATING ICON ANIMATION
+================================================ */
+
+.cg-3d-card .card-icon i {
+    display: inline-block;
+
+    animation: cgFloatingIcon 3s ease-in-out infinite;
+
+    filter: drop-shadow(
+        0 0 10px rgba(0, 217, 255, 0.45)
+    );
+}
+
+.cg-3d-card:nth-child(2) .card-icon i {
+    animation-delay: 0.3s;
+}
+
+.cg-3d-card:nth-child(3) .card-icon i {
+    animation-delay: 0.6s;
+}
+
+.cg-3d-card:nth-child(4) .card-icon i {
+    animation-delay: 0.9s;
+}
+
+.cg-3d-card:nth-child(5) .card-icon i {
+    animation-delay: 1.2s;
+}
+
+@keyframes cgFloatingIcon {
+
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(-11px) rotate(5deg);
+    }
+}
+
+
+/* ==============================================
+   ICON HOVER
+================================================ */
+
 .cg-3d-card:hover .card-icon {
-    transform: translateZ(50px) scale(1.08);
+    background: rgba(0, 217, 255, 0.14);
+
+    border-color: #00eaff;
+
+    box-shadow:
+        0 0 25px rgba(0, 217, 255, 0.25),
+        0 0 45px rgba(0, 217, 255, 0.10),
+        inset 0 0 15px rgba(0, 217, 255, 0.08);
+
+    transform: translateZ(50px) scale(1.06);
 }
 
-/* ACCESSIBILITY */
 
-@media (prefers-reduced-motion: reduce) {
+/* ==============================================
+   CARD HEADING
+================================================ */
+
+.cg-3d-card h3 {
+    color: #ffffff;
+
+    font-size: 21px;
+    font-weight: 700;
+
+    letter-spacing: 0.2px;
+
+    margin-bottom: 12px;
+
+    transform: translateZ(25px);
+
+    transition: color 0.3s ease;
+}
+
+.cg-3d-card:hover h3 {
+    color: #00eaff;
+}
+
+
+/* ==============================================
+   CARD DESCRIPTION
+================================================ */
+
+.cg-3d-card p {
+    color: #a5b4c8;
+
+    font-size: 14px;
+    line-height: 1.8;
+
+    transform: translateZ(15px);
+}
+
+
+/* ==============================================
+   CARD LINKS AND BUTTONS
+================================================ */
+
+.cg-3d-card a,
+.cg-3d-card button {
+    transition:
+        color 0.3s ease,
+        background 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.cg-3d-card a:hover {
+    color: #00eaff;
+}
+
+
+/* ==============================================
+   RESPONSIVE DESIGN
+================================================ */
+
+@media (max-width: 768px) {
+
     .cg-3d-card {
-        transition: none;
-        transform: none !important;
+        border-radius: 18px;
         will-change: auto;
     }
 
-    .cg-3d-card::before {
-        transition: none;
+    .cg-3d-card .card-icon {
+        width: 68px;
+        height: 68px;
+
+        font-size: 27px;
+        border-radius: 19px;
+    }
+
+    .cg-3d-card h3 {
+        font-size: 19px;
+    }
+
+    .cg-3d-card p {
+        font-size: 13px;
+    }
+}
+
+
+/* ==============================================
+   REDUCE MOTION ACCESSIBILITY
+================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .cg-3d-card,
+    .cg-3d-card *,
+    .cg-3d-card::before,
+    .cg-3d-card::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .cg-3d-card {
+        transform: none !important;
+        will-change: auto;
     }
 }

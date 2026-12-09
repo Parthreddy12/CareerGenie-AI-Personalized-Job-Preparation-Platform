@@ -6,12 +6,21 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 from dotenv import load_dotenv
 from werkzeug.utils import secure_filename
+from pathlib import Path
+from flask import send_from_directory
 
 # Load environment variables
 load_dotenv()
 
 # Initialize Flask
 app = Flask(__name__)
+# Frontend directory
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+
+# Serve CareerGenie JavaScript assets
+@app.route("/frontend/js/<path:filename>")
+def frontend_js(filename):
+    return send_from_directory(FRONTEND_DIR / "js", filename)
 CORS(app)
 
 # Configuration

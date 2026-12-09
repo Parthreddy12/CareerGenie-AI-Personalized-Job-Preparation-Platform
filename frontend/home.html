@@ -31,11 +31,11 @@
 
 <body>
 
-<div id="cg-intro">
-    <h1 class="cg-intro-title">
-        CareerGenie <span>AI</span>
-    </h1>
-</div>
+    <div id="cg-intro">
+        <h1 class="cg-intro-title">
+            CareerGenie <span>AI</span>
+        </h1>
+    </div>
 
 
 
@@ -78,20 +78,22 @@
                 <a href="resume.html">
                     <div class="card cg-3d-card">
 
-                        <i class="fa-solid fa-file"></i>
+                        <div class="card-icon">
+                            <i class="fa-solid fa-file-lines"></i>
+                        </div>
 
                         <h3>Resume Analysis</h3>
 
-                        <p>
-                            Upload Resume and get AI Suggestions.
-                        </p>
+                        <p>Analyze your resume with AI.</p>
+
+                        <a href="resume.html">Explore</a>
 
                     </div>
                 </a>
                 <div class="card cg-3d-card">
-
-                    <i class="fa-solid fa-brain"></i>
-
+                    <div class="card-icon">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
                     <h3>Aptitude Test</h3>
 
                     <p>
@@ -102,7 +104,9 @@
 
                 <div class="card cg-3d-card">
 
-                    <i class="fa-solid fa-code"></i>
+                    <div class="card-icon">
+                        <i class="fa-solid fa-code"></i>
+                    </div>
 
                     <h3>Coding Practice</h3>
 
@@ -115,7 +119,9 @@
 
                 <div class="card cg-3d-card">
 
-                    <i class="fa-solid fa-microphone"></i>
+                    <div class="card-icon">
+                        <i class="fa-solid fa-microphone"></i>
+                    </div>
 
                     <h3>AI Interview</h3>
 
@@ -129,7 +135,9 @@
             <section class="progress-dashboard-section">
                 <div id="progress-dashboard" class="card cg-3d-card ">
 
-                    <i class="fa-solid fa-chart-line"></i>
+                    <div class="card-icon">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
 
                     <h3>Progress Dashboard</h3>
 
@@ -144,29 +152,26 @@
     </section>
 
 
-<script>
-    const intro = document.getElementById("cg-intro");
+    <script>
+        const intro = document.getElementById("cg-intro");
 
-    if (intro && !document.documentElement.classList.contains("cg-intro-seen")) {
-        try {
-            // Save the completed/played state before starting.
-            // A refresh during the intro will not replay it.
-            localStorage.setItem("careergenie_intro_completed", "true");
-        } catch (error) {
-            console.warn("Intro preference could not be saved.", error);
+        if (intro && !document.documentElement.classList.contains("cg-intro-seen")) {
+            try {
+                // Save the completed/played state before starting.
+                // A refresh during the intro will not replay it.
+                localStorage.setItem("careergenie_intro_completed", "true");
+            } catch (error) {
+                console.warn("Intro preference could not be saved.", error);
+            }
+
+            // Fade away after 4.4 seconds.
+            // The 0.6-second fade makes the total about 5 seconds.
+            window.setTimeout(() => {
+                intro.classList.add("cg-intro-hide");
+            }, 4400);
         }
-
-        // Fade away after 4.4 seconds.
-        // The 0.6-second fade makes the total about 5 seconds.
-        window.setTimeout(() => {
-            intro.classList.add("cg-intro-hide");
-        }, 4400);
-    }
-</script>
-<script src="js/3d-card.js"></script>
-</body>
-</html>
-
+    </script>
+    <script src="/frontend/js/3d-cards.js"></script>
 </body>
 
 </html>

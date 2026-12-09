@@ -72,8 +72,9 @@ nav {
     display: flex;
     align-items: center;
     transition: all 0.4s ease;
-    
+
 }
+
 .login-btn:hover {
     transform: scale(1.1);
 }
@@ -88,6 +89,7 @@ nav {
     /* transform: translateX(10px); */
     z-index: 2;
 }
+
 .login-btn:hover #login-btn-text {
     font-size: 16px;
     color: rgb(255, 255, 255);
@@ -100,7 +102,7 @@ nav {
 
 #login-btn-logo {
     position: absolute;
-    padding:10px;
+    padding: 10px;
     left: 0;
     border-radius: 50%;
     font-size: 26px;
@@ -114,8 +116,9 @@ nav {
     /* transform: translateX(-8px); */
     transition: all 0.4s ease-in-out;
     padding: 138px;
-    
+
 }
+
 .logo {
 
     font-size: 28px;
@@ -265,6 +268,7 @@ nav {
     margin-top: 60px;
 
 }
+
 .features-cards {
 
     display: grid;
@@ -326,11 +330,11 @@ nav {
     color: inherit;
 }
 
-.features-cards > a {
+.features-cards>a {
     display: flex;
 }
 
-.features-cards > a .card {
+.features-cards>a .card {
     width: 100%;
     height: 100%;
 }
@@ -390,6 +394,130 @@ nav {
     }
 
 }
+
 /* .cg-intro-seen #cg-intro {
     display: none !important;
 } */
+
+/* ==========================================
+   CAREERGENIE AI - REUSABLE 3D GLASS CARDS
+========================================== */
+
+.cg-3d-card {
+    --glow-x: 50%;
+    --glow-y: 50%;
+
+    position: relative;
+    overflow: hidden;
+
+    background: linear-gradient(145deg,
+            rgba(22, 36, 60, 0.95),
+            rgba(9, 18, 34, 0.98));
+
+    border: 1px solid rgba(0, 217, 255, 0.18);
+    border-radius: 18px;
+
+    transform-style: preserve-3d;
+    will-change: transform;
+
+    transition:
+        transform 0.18s ease-out,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+
+    box-shadow:
+        0 15px 35px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* BLUE GLOW */
+
+.cg-3d-card::before {
+    content: "";
+
+    position: absolute;
+    width: 220px;
+    height: 220px;
+
+    left: var(--glow-x);
+    top: var(--glow-y);
+
+    transform: translate(-50%, -50%);
+
+    background: radial-gradient(circle,
+            rgba(37, 99, 235, 0.24),
+            rgba(0, 217, 255, 0.08) 45%,
+            transparent 70%);
+
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 0;
+}
+
+/* TOP LIGHT REFLECTION */
+
+.cg-3d-card::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(125deg,
+            rgba(255, 255, 255, 0.08),
+            transparent 35%,
+            transparent 70%,
+            rgba(0, 217, 255, 0.04));
+
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* HOVER EFFECT */
+
+.cg-3d-card:hover {
+    border-color: rgba(0, 217, 255, 0.65);
+
+    box-shadow:
+        0 22px 45px rgba(0, 0, 0, 0.4),
+        0 0 25px rgba(37, 99, 235, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.cg-3d-card:hover::before {
+    opacity: 1;
+}
+
+/* KEEP CARD CONTENT ABOVE GLOW */
+
+.cg-3d-card>* {
+    position: relative;
+    z-index: 1;
+}
+
+/* FLOATING ICONS */
+
+.cg-3d-card .icon,
+.cg-3d-card .card-icon {
+    transform: translateZ(35px);
+    transition: transform 0.3s ease;
+}
+
+.cg-3d-card:hover .icon,
+.cg-3d-card:hover .card-icon {
+    transform: translateZ(50px) scale(1.08);
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+    .cg-3d-card {
+        transition: none;
+        transform: none !important;
+        will-change: auto;
+    }
+
+    .cg-3d-card::before {
+        transition: none;
+    }
+}

@@ -1,3 +1,11 @@
+/* ==============================================
+   1. BASE
+================================================ */
+
+:root {
+    --nav-h: 84px;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -6,9 +14,7 @@
 }
 
 body {
-    margin: 0;
     min-height: 100vh;
-
     background:
         radial-gradient(circle at 0% 30%,
             #2563eb 0%,
@@ -24,227 +30,191 @@ body {
 }
 
 
-/* NAVBAR */
+/* ==============================================
+   2. NAVBAR
+================================================ */
 
 nav {
-
-    display: flex;
-
-    justify-content: space-between;
-
-    align-items: center;
-
-    padding: 20px 80px;
-
-    background: #1e3a8a;
-
-    color: white;
-
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
+    height: var(--nav-h);
+    z-index: 1000;
 
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 clamp(16px, 4vw, 80px);
+
+    color: white;
     background: rgba(0, 0, 0, 0.45);
     backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(15px);
-
     border-bottom: 1px solid rgba(37, 99, 235, 0.2);
+}
 
-    z-index: 1000;
-
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+    white-space: nowrap;
 }
 
 .login-btn {
-
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
     padding: 10px 20px;
     font-size: 16px;
-    position: relative;
     font-weight: bold;
+    white-space: nowrap;
+    color: #2563eb;
+    background: white;
     border: 2px solid white;
     border-radius: 30px;
     cursor: pointer;
-    background: white;
-    color: #2563eb;
-    overflow: hidden;
-    transition: background 0.3s;
-    transition: .3s;
-    display: flex;
-    align-items: center;
     transition: all 0.4s ease;
-
 }
 
 .login-btn:hover {
     transform: scale(1.1);
 }
 
-
-
 #login-btn-text {
     margin-left: 30px;
-    margin-right: 0;
-    font-size: 16px;
-    transition: all 0.4s ease;
-    /* transform: translateX(10px); */
     z-index: 2;
+    transition: all 0.4s ease;
 }
 
 .login-btn:hover #login-btn-text {
-    font-size: 16px;
-    color: rgb(255, 255, 255);
+    color: white;
     margin-left: 0;
     margin-right: 20px;
-    /* transform: translateX(-10px); */
-    transition: all 0.4s ease-in-out;
 }
-
 
 #login-btn-logo {
     position: absolute;
-    padding: 10px;
     left: 0;
-    border-radius: 50%;
+    padding: 10px;
     font-size: 26px;
-    background: #2563eb;
     color: white;
-
+    background: #2563eb;
+    border-radius: 50%;
     transition: all 0.4s ease;
 }
 
 .login-btn:hover #login-btn-logo {
-    /* transform: translateX(-8px); */
-    transition: all 0.4s ease-in-out;
     padding: 138px;
-
 }
 
-.logo {
 
-    font-size: 28px;
-
-    font-weight: bold;
-
-}
+/* ==============================================
+   3. PAGE LAYOUT
+   Default = tablet and mobile: one column, normal scrolling.
+   The one-screen desktop layout is in section 7.
+================================================ */
 
 .hero {
-
-    height: 100vh;
+    min-height: 100vh;
+    padding-top: var(--nav-h);
 
     display: flex;
-
-    flex-direction: row;
-
-    /* justify-content: center; */
-
-    align-items: center;
-
-    text-align: center;
-
-    background: linear-gradient(135deg, #2564eb5b, #000000);
+    flex-direction: column;
 
     color: white;
+    text-align: center;
+    background: linear-gradient(135deg, #2564eb5b, #000000);
+}
 
-    overflow: hidden;
-
+.hero-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px 10px;
 }
 
 .hero-content h1 {
-
-    margin-top: 10%;
-
-    font-size: 60px;
-
-    margin-bottom: 20px;
-
-    margin-left: 20px;
-
+    font-size: clamp(34px, 7vw, 56px);
+    line-height: 1.15;
+    margin-bottom: 16px;
+    text-wrap: balance;
 }
 
 .hero-content p {
-
-    font-size: 22px;
-
-    margin-bottom: 30px;
-
+    font-size: clamp(17px, 2.5vw, 22px);
+    margin-bottom: 26px;
 }
 
-.hero-content img.hero-image {
-
-    width: 150px;
-    height: 150px;
-    margin-bottom: 20px;
-    border-radius: 50%;
-    border: 1px solid rgb(1, 60, 254);
-
+/* Two classes, so this wins over assistant-logo.css */
+.hero-content .ai-face {
+    flex-shrink: 0;
+    margin-top: 28px;
 }
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 30px clamp(16px, 4vw, 40px) 40px;
+}
+
+/* The two wrappers step aside, so all five cards share one grid */
+.features-cards,
+.progress-dashboard-section {
+    display: contents;
+}
+
+#progress-dashboard {
+    grid-column: 1 / -1;
+}
+
+
+/* ==============================================
+   4. START LEARNING BUTTON
+================================================ */
 
 .hero-content button {
-
-    padding: 15px 35px;
-
-    font-size: 18px;
-
-    border: none;
-
-    border-radius: 30px;
-
-    cursor: pointer;
-
-    background: white;
-
-    color: #2563eb;
-
-    font-weight: bold;
-
-    transition: .3s;
-
-    display: inline-flex;
-
-    align-items: center;
-
-    overflow: hidden;
-
     position: relative;
-
-    gap: 0;
-
-
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    padding: 15px 35px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #2563eb;
+    background: white;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: 0.3s;
 }
 
 .hero-content button:hover {
-
     transform: scale(1.1);
     color: white;
     background: #2563eb;
-
 }
 
 .SLB-text {
     position: relative;
     z-index: 2;
-    transition: transform 0.4s ease;
-}
-
-
-.hero-content button:hover:hover .SLB-text {
-    transform: translateX(-10px);
     transition: all 0.4s ease;
-
 }
 
+.hero-content button:hover .SLB-text {
+    transform: translateX(-10px);
+}
 
 #SLB-Arrow {
     position: absolute;
     left: 50%;
     opacity: 0;
-    transform: translateX(-50%);
-
     font-size: 18px;
-    transition:
-        left 0.4s ease,
-        opacity 0.4s ease,
-        transform 0.4s ease;
+    transform: translateX(-50%);
+    transition: left 0.4s ease, opacity 0.4s ease, transform 0.4s ease;
 }
 
 .hero-content button:hover #SLB-Arrow {
@@ -253,161 +223,10 @@ nav {
     transform: translateX(0);
 }
 
-/* features */
-
-.features {
-
-    padding: 70px;
-
-    display: flex;
-
-    flex-direction: column;
-
-    gap: 20px;
-
-    margin-top: 60px;
-
-}
-
-.features-cards {
-
-    display: grid;
-
-    grid-template-columns: repeat(2, 1fr);
-
-    gap: 10px;
-
-    justify-content: center;
-
-}
-
-.card {
-    color: white;
-
-    border: 1px solid rgba(251, 251, 251, 0.127);
-
-    background: transparent;
-
-    backdrop-filter: blur(20px);
-
-    padding: 35px;
-
-    text-align: center;
-
-    border-radius: 20px;
-
-    transition: .4s;
-
-    text-decoration: none;
-
-}
-
-.card:hover {
-    color: #2563eb;
-    background: rgba(0, 0, 0, 0.45);
-    filter: drop-shadow(0 0 10px rgb(0, 81, 255));
-    transform: translateY(-10px);
-    border: none;
-    box-shadow: 0 5px 10px rgb(0, 81, 255);
-    border-bottom: 1.5px solid rgb(1, 81, 255);
-
-}
-
-.card i {
-
-    font-size: 50px;
-
-    color: #2563eb;
-
-    margin-bottom: 20px;
-
-    filter: drop-shadow(0 0 10px rgb(0, 81, 255));
-
-}
-
-.features-cards a {
-    text-decoration: none;
-    color: inherit;
-}
-
-.features-cards>a {
-    display: flex;
-}
-
-.features-cards>a .card {
-    width: 100%;
-    height: 100%;
-}
-
-.card:hover i {
-    color: white;
-}
-
-.card h3 {
-
-    margin-bottom: 15px;
-
-}
-
-.card:hover h3 {
-    color: white;
-    filter: drop-shadow(0 0 10px rgb(0, 81, 255));
-}
-
-/* .card:hover p{
-    text-shadow:0 0 0 white;
-} */
-
-
-/* RESPONSIVE */
-
-@media(max-width:768px) {
-
-    nav {
-
-        flex-direction: column;
-
-        gap: 20px;
-
-        padding: 20px;
-
-    }
-
-    nav ul {
-
-        flex-wrap: wrap;
-
-        justify-content: center;
-
-    }
-
-    .hero h1 {
-
-        font-size: 40px;
-
-    }
-
-    .hero p {
-
-        font-size: 18px;
-
-    }
-
-}
-
-/* .cg-intro-seen #cg-intro {
-    display: none !important;
-} */
-
-/* ==========================================
-   CAREERGENIE AI - REUSABLE 3D GLASS CARDS
-========================================== */
 
 /* ==============================================
-   CAREERGENIE AI - PREMIUM 3D GLASSMORPHISM CARDS
+   5. 3D GLASS CARDS
 ================================================ */
-
-/* MAIN CARD */
 
 .cg-3d-card {
     --glow-x: 50%;
@@ -416,98 +235,69 @@ nav {
     position: relative;
     isolation: isolate;
     overflow: hidden;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 18px;
+
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
 
     background:
-        radial-gradient(
-            circle at 100% 0%,
-            rgba(0, 217, 255, 0.24),
-            transparent 45%
-        ),
-        linear-gradient(
-            145deg,
-            #172438 0%,
-            #101827 55%,
-            #0b1220 100%
-        );
-
+        radial-gradient(circle at 100% 0%, rgba(0, 217, 255, 0.24), transparent 45%),
+        linear-gradient(145deg, #172438 0%, #101827 55%, #0b1220 100%);
     border: 1px solid rgba(148, 163, 184, 0.2);
     border-radius: 22px;
+    backdrop-filter: blur(20px);
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
 
     transform-style: preserve-3d;
     transform-origin: center;
-
     will-change: transform;
-
     transition:
         transform 0.18s ease-out,
         border-color 0.35s ease,
         box-shadow 0.35s ease;
-
-    box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-
-/* ==============================================
-   MOUSE FOLLOW GLOW
-================================================ */
-
+/* Mouse-follow glow */
 .cg-3d-card::before {
     content: "";
-
     position: absolute;
     inset: 0;
-
-    background: radial-gradient(
-        circle 180px at var(--glow-x) var(--glow-y),
-        rgba(0, 217, 255, 0.20),
-        transparent 75%
-    );
-
-    opacity: 0;
-
-    pointer-events: none;
-    transition: opacity 0.35s ease;
-
     z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle 180px at var(--glow-x) var(--glow-y),
+        rgba(0, 217, 255, 0.20), transparent 75%);
+    transition: opacity 0.35s ease;
 }
 
-.cg-3d-card:hover::before {
-    opacity: 1;
-}
-
-
-/* ==============================================
-   GLASS REFLECTION
-================================================ */
-
+/* Glass reflection */
 .cg-3d-card::after {
     content: "";
-
     position: absolute;
     inset: 0;
-
-    background: linear-gradient(
-        125deg,
-        rgba(255, 255, 255, 0.08),
-        transparent 35%,
-        transparent 70%,
-        rgba(0, 217, 255, 0.04)
-    );
-
-    pointer-events: none;
     z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(125deg,
+        rgba(255, 255, 255, 0.08), transparent 35%,
+        transparent 70%, rgba(0, 217, 255, 0.04));
 }
 
-
-/* ==============================================
-   HOVER EFFECT
-================================================ */
-
 .cg-3d-card:hover {
-    border-color: rgba(0, 217, 255, 0.65);
-
+    background: rgba(0, 0, 0, 0.45);
+    border-color: transparent;
+    border-bottom: 1.5px solid rgba(0, 217, 255, 0.65);
+    filter: drop-shadow(0 0 10px rgb(0, 81, 255));
+    transform: translateY(-10px); /* replaced by the JS tilt on desktop */
     box-shadow:
         0 25px 55px rgba(0, 0, 0, 0.4),
         0 0 25px rgba(0, 217, 255, 0.12),
@@ -515,46 +305,35 @@ nav {
         inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-
-/* ==============================================
-   CARD CONTENT LAYER
-================================================ */
+.cg-3d-card:hover::before {
+    opacity: 1;
+}
 
 .cg-3d-card > * {
     position: relative;
     z-index: 1;
 }
 
-
-/* ==============================================
-   ICON CONTAINER
-================================================ */
-
+/* Icon box */
 .cg-3d-card .card-icon {
-    width: 78px;
-    height: 78px;
+    --icon-box: 72px;
 
+    width: var(--icon-box);
+    height: var(--icon-box);
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-
-    flex-shrink: 0;
+    margin-bottom: 14px;
 
     background: rgba(0, 217, 255, 0.09);
-
     border: 1px solid rgba(0, 217, 255, 0.35);
-
-    border-radius: 23px;
-
-    color: #00eaff;
-    font-size: 32px;
-
+    border-radius: 30%;
     box-shadow:
         0 0 25px rgba(0, 217, 255, 0.08),
         inset 0 0 15px rgba(0, 217, 255, 0.04);
 
     transform: translateZ(35px);
-
     transition:
         border-color 0.35s ease,
         background 0.35s ease,
@@ -562,157 +341,188 @@ nav {
         transform 0.35s ease;
 }
 
-
-/* ==============================================
-   FLOATING ICON ANIMATION
-================================================ */
-
-.cg-3d-card .card-icon i {
-    display: inline-block;
-
-    animation: cgFloatingIcon 3s ease-in-out infinite;
-
-    filter: drop-shadow(
-        0 0 10px rgba(0, 217, 255, 0.45)
-    );
-}
-
-.cg-3d-card:nth-child(2) .card-icon i {
-    animation-delay: 0.3s;
-}
-
-.cg-3d-card:nth-child(3) .card-icon i {
-    animation-delay: 0.6s;
-}
-
-.cg-3d-card:nth-child(4) .card-icon i {
-    animation-delay: 0.9s;
-}
-
-.cg-3d-card:nth-child(5) .card-icon i {
-    animation-delay: 1.2s;
-}
-
-@keyframes cgFloatingIcon {
-
-    0%, 100% {
-        transform: translateY(0) rotate(0deg);
-    }
-
-    50% {
-        transform: translateY(-11px) rotate(5deg);
-    }
-}
-
-
-/* ==============================================
-   ICON HOVER
-================================================ */
-
 .cg-3d-card:hover .card-icon {
     background: rgba(0, 217, 255, 0.14);
-
     border-color: #00eaff;
-
     box-shadow:
         0 0 25px rgba(0, 217, 255, 0.25),
         0 0 45px rgba(0, 217, 255, 0.10),
         inset 0 0 15px rgba(0, 217, 255, 0.08);
-
     transform: translateZ(50px) scale(1.06);
 }
 
+/* Floating icon. Sized from its box, so it never overflows it */
+.cg-3d-card .card-icon i {
+    display: inline-block;
+    font-size: calc(var(--icon-box) * 0.55);
+    color: #2563eb;
+    filter: drop-shadow(0 0 10px rgba(0, 217, 255, 0.45));
+    animation: cgFloatingIcon 3s ease-in-out infinite;
+}
 
-/* ==============================================
-   CARD HEADING
-================================================ */
+.cg-3d-card:hover .card-icon i {
+    color: white;
+}
+
+.cg-3d-card:nth-child(2) .card-icon i { animation-delay: 0.3s; }
+.cg-3d-card:nth-child(3) .card-icon i { animation-delay: 0.6s; }
+.cg-3d-card:nth-child(4) .card-icon i { animation-delay: 0.9s; }
+
+@keyframes cgFloatingIcon {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-6px) rotate(5deg); }
+}
 
 .cg-3d-card h3 {
     color: #ffffff;
-
     font-size: 21px;
     font-weight: 700;
-
     letter-spacing: 0.2px;
-
-    margin-bottom: 12px;
-
+    margin-bottom: 8px;
     transform: translateZ(25px);
-
     transition: color 0.3s ease;
 }
 
 .cg-3d-card:hover h3 {
     color: #00eaff;
+    filter: drop-shadow(0 0 10px rgb(0, 81, 255));
 }
-
-
-/* ==============================================
-   CARD DESCRIPTION
-================================================ */
 
 .cg-3d-card p {
     color: #a5b4c8;
-
     font-size: 14px;
-    line-height: 1.8;
-
+    line-height: 1.5;
     transform: translateZ(15px);
 }
 
-
-/* ==============================================
-   CARD LINKS AND BUTTONS
-================================================ */
-
-.cg-3d-card a,
-.cg-3d-card button {
-    transition:
-        color 0.3s ease,
-        background 0.3s ease,
-        box-shadow 0.3s ease;
-}
-
-.cg-3d-card a:hover {
+.cg-3d-card .card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
     color: #00eaff;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.3s ease;
+}
+
+.cg-3d-card:hover .card-link {
+    gap: 16px;
+    text-shadow: 0 0 12px rgba(0, 217, 255, 0.5);
 }
 
 
 /* ==============================================
-   RESPONSIVE DESIGN
+   6. SMALL SCREENS
 ================================================ */
 
-@media (max-width: 768px) {
+@media (max-width: 600px) {
+    :root { --nav-h: 72px; }
+
+    .logo { font-size: 18px; }
+    .login-btn { padding: 8px 12px; font-size: 13px; }
+    #login-btn-text { font-size: 13px; }
+    #login-btn-logo { padding: 6px; font-size: 22px; }
+
+    .features { grid-template-columns: 1fr; }
+
+    .cg-3d-card { border-radius: 18px; will-change: auto; }
+    .cg-3d-card .card-icon { --icon-box: 64px; }
+    .cg-3d-card h3 { font-size: 19px; }
+}
+
+
+/* ==============================================
+   7. DESKTOP: EVERYTHING IN ONE SCREEN
+   Sizes use vh so they shrink on shorter screens.
+   Very short windows (under 560px) scroll instead of cropping.
+================================================ */
+
+@media (min-width: 1025px) and (min-height: 560px) {
+
+    .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+        grid-template-rows: minmax(0, 1fr);
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+    }
+
+    .hero-content {
+        min-height: 0;
+        padding: 2vh 24px;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(34px, min(4vw, 8vh), 68px);
+        margin-bottom: 2vh;
+    }
+
+    .hero-content p {
+        font-size: clamp(16px, 2.4vh, 22px);
+        margin-bottom: 3vh;
+    }
+
+    .hero-content button {
+        padding: clamp(11px, 1.8vh, 15px) 35px;
+    }
+
+    .hero-content .ai-face {
+        margin-top: 4vh;
+    }
+
+    .features {
+        grid-template-rows: repeat(3, minmax(0, 1fr)); /* equal card heights */
+        min-height: 0;
+        width: 100%;
+        max-width: 1000px;
+        justify-self: center;
+        gap: clamp(10px, 1.8vh, 18px);
+        padding: clamp(12px, 2.5vh, 32px) clamp(20px, 3vw, 56px) clamp(12px, 2.5vh, 32px) 0;
+    }
 
     .cg-3d-card {
-        border-radius: 18px;
-        will-change: auto;
+        min-height: 0;
+        padding: 1vh 16px;
     }
 
     .cg-3d-card .card-icon {
-        width: 68px;
-        height: 68px;
-
-        font-size: 27px;
-        border-radius: 19px;
+        --icon-box: clamp(42px, 7.5vh, 76px);
+        margin-bottom: 1vh;
     }
 
     .cg-3d-card h3 {
-        font-size: 19px;
+        font-size: clamp(16px, 2.4vh, 22px);
+        margin-bottom: 0.5vh;
     }
 
     .cg-3d-card p {
-        font-size: 13px;
+        font-size: clamp(12px, 1.7vh, 15px);
+        line-height: 1.4;
     }
+
+    .cg-3d-card .card-link {
+        font-size: clamp(12px, 1.7vh, 14px);
+        margin-top: 0.8vh;
+    }
+}
+
+/* Shorter laptop screens: scale the robot down */
+@media (min-width: 1025px) and (max-height: 760px) {
+    .hero-content .ai-face { zoom: 0.8; }
+}
+
+@media (min-width: 1025px) and (max-height: 620px) {
+    .hero-content .ai-face { zoom: 0.65; }
 }
 
 
 /* ==============================================
-   REDUCE MOTION ACCESSIBILITY
+   8. REDUCED MOTION
 ================================================ */
 
 @media (prefers-reduced-motion: reduce) {
-
     .cg-3d-card,
     .cg-3d-card *,
     .cg-3d-card::before,
@@ -727,32 +537,41 @@ nav {
     }
 }
 
-/* Make anchor cards behave like normal cards */
 
-a.cg-3d-card {
-    display: block;
-    text-decoration: none;
-    color: inherit;
-    cursor: pointer;
+/* ==============================================
+   9. ROBOT BALL: CENTRED AND FLOATING
+================================================ */
+
+.hero .hero-content .ai-face {
+    /* cancel any offset coming from assistant-logo.css */
+    position: relative;
+    inset: auto;
+    translate: none;
+    align-self: center;
+    margin: clamp(24px, 4vh, 40px) auto 0;
+
+    animation: cgBallFloat 4s ease-in-out infinite;
 }
 
-/* Explore link */
-
-.cg-3d-card .card-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-
-    margin-top: 18px;
-
-    color: #00eaff;
-    font-size: 14px;
-    font-weight: 600;
-
-    transition: 0.3s ease;
+@keyframes cgBallFloat {
+    0%, 100% {
+        transform: translateY(0);
+        box-shadow:
+            inset -18px -22px 40px rgba(0, 20, 90, 0.45),
+            inset 12px 14px 30px rgba(255, 255, 255, 0.18),
+            0 0 30px rgba(0, 140, 255, 0.45),
+            0 22px 22px -12px rgba(0, 0, 0, 0.6);
+    }
+    50% {
+        transform: translateY(-16px);
+        box-shadow:
+            inset -18px -22px 40px rgba(0, 20, 90, 0.45),
+            inset 12px 14px 30px rgba(255, 255, 255, 0.18),
+            0 0 55px rgba(0, 200, 255, 0.65),
+            0 44px 30px -20px rgba(0, 0, 0, 0.45);
+    }
 }
 
-.cg-3d-card:hover .card-link {
-    gap: 16px;
-    text-shadow: 0 0 12px rgba(0, 217, 255, 0.5);
+@media (prefers-reduced-motion: reduce) {
+    .hero .hero-content .ai-face { animation: none; }
 }

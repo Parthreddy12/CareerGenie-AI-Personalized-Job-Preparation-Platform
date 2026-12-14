@@ -145,25 +145,36 @@
     <!-- end of .hero -->
 
     <script>
-        const intro = document.getElementById("cg-intro");
+        document.addEventListener("DOMContentLoaded", () => {
+            const intro = document.getElementById("cg-intro");
 
-        if (intro && !document.documentElement.classList.contains("cg-intro-seen")) {
-            try {
-                // Save the completed/played state before starting.
-                // A refresh during the intro will not replay it.
-                localStorage.setItem("careergenie_intro_completed", "true");
-            } catch (error) {
-                console.warn("Intro preference could not be saved.", error);
+            if (!intro) return;
+
+            // Check whether intro has already played
+            if (localStorage.getItem("careergenie_intro_completed") === "true") {
+                intro.style.display = "none";
+                return;
             }
 
-            // Fade away after 4.4 seconds.
-            // The 0.6-second fade makes the total about 5 seconds.
-            window.setTimeout(() => {
-                intro.classList.add("cg-intro-hide");
-            }, 4400);
-        }
+            // Play intro for first-time visitors
+            intro.style.display = "flex";
+
+            // Wait for intro animation to finish
+            setTimeout(() => {
+                localStorage.setItem("careergenie_intro_completed", "true");
+
+                intro.style.opacity = "0";
+                intro.style.pointerEvents = "none";
+
+                setTimeout(() => {
+                    intro.style.display = "none";
+                }, 600);
+
+            }, 5000);
+        });
     </script>
-    <script src="js/progress.js"></script>
+
+    <script src="js/3d-card.js"></script>
 </body>
 
 </html>

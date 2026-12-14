@@ -10,6 +10,9 @@
     animation: introFadeOut 0.8s ease 4.2s forwards;
 }
 
+.cg-intro-seen #cg-intro {
+    display: none !important;
+}
 .cg-intro-title {
     font-size: clamp(3rem, 9vw, 7rem);
     font-weight: 800;

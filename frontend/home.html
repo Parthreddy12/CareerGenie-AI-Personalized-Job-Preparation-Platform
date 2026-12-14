@@ -10,8 +10,6 @@
     <link rel="stylesheet" href="css/assistant-logo.css">
     <link rel="stylesheet" href="css/intro.css">
 
-
-
     <script>
         try {
             if (localStorage.getItem("careergenie_intro_completed") === "true") {
@@ -22,167 +20,128 @@
         }
     </script>
 
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+    <!-- Icon fonts: Material Symbols and Font Awesome -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=block">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 
 <body>
 
-    <div id="cg-intro">
+    <!-- INTRO (decorative, so hidden from screen readers) -->
+    <div id="cg-intro" aria-hidden="true">
         <h1 class="cg-intro-title">
             CareerGenie <span>AI</span>
         </h1>
     </div>
 
-
-
-    <nav>
+    <nav aria-label="Main navigation">
 
         <div class="logo">
-            <i class="fa-solid fa-robot"></i>
+            <i class="fa-solid fa-robot" aria-hidden="true"></i>
             CareerGenie AI
         </div>
-        <button class="login-btn"><span id="login-btn-text"> Login / Sign-up</span><span id="login-btn-logo"
-                class="material-symbols-outlined">login</span>
-        </button>
+
+        <a href="Login.html" class="login-link login-btn">
+            <span id="login-btn-text">Login / Sign-up</span>
+            <span id="login-btn-logo" class="material-symbols-outlined" aria-hidden="true">login</span>
+        </a>
 
     </nav>
 
-    <section class="hero">
+    <main class="hero">
 
         <section class="hero-content">
             <h1>Prepare Smarter with AI</h1>
 
-            <p>
-                Your Personal Job Preparation Platform
-            </p>
+            <p>Your Personal Job Preparation Platform</p>
 
-            <button class="Start-Learning-btn"><span class="SLB-text"> Start Learning</span> <span id="SLB-Arrow"
-                    class="material-symbols-outlined">arrow_forward</span></button>
+            <button type="button" class="Start-Learning-btn">
+                <span class="SLB-text">Start Learning</span>
+                <span id="SLB-Arrow" class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            </button>
 
-            <div class="ai-face">
+            <div class="ai-face" aria-hidden="true">
                 <div class="eye"></div>
                 <div class="eye"></div>
             </div>
         </section>
 
+        <section class="features" aria-label="Features">
 
+            <!-- FEATURE CARDS -->
+            <div class="features-cards">
 
+                <!-- RESUME ANALYSIS -->
+                <a href="Resume.html" class="card cg-3d-card">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
+                    </div>
+                    <h3>Resume Analysis</h3>
+                    <p>Analyze your resume with AI.</p>
+                    <span class="card-link">
+                        Explore <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </span>
+                </a>
 
-<section class="features">
+                <!-- APTITUDE TEST -->
+                <a href="Aptitude.html" class="card cg-3d-card">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-brain" aria-hidden="true"></i>
+                    </div>
+                    <h3>Aptitude Test</h3>
+                    <p>Practice Quantitative, Logical and Verbal questions.</p>
+                    <span class="card-link">
+                        Explore <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </span>
+                </a>
 
-    <!-- FEATURE CARDS -->
-    <section class="features-cards">
+                <!-- CODING PRACTICE -->
+                <a href="Coding.html" class="card cg-3d-card">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-code" aria-hidden="true"></i>
+                    </div>
+                    <h3>Coding Practice</h3>
+                    <p>Solve coding challenges in multiple languages.</p>
+                    <span class="card-link">
+                        Explore <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </span>
+                </a>
 
-        <!-- RESUME ANALYSIS -->
-        <a href="resume.html" class="card cg-3d-card">
+                <!-- AI INTERVIEW -->
+                <a href="Interview.html" class="card cg-3d-card">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+                    </div>
+                    <h3>AI Interview</h3>
+                    <p>Practice HR and Technical Interviews.</p>
+                    <span class="card-link">
+                        Explore <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </span>
+                </a>
 
-            <div class="card-icon">
-                <i class="fa-solid fa-file-lines"></i>
             </div>
 
-            <h3>Resume Analysis</h3>
+            <!-- PROGRESS DASHBOARD -->
+            <div class="progress-dashboard-section">
 
-            <p>
-                Analyze your resume with AI.
-            </p>
+                <!-- PROGRESS DASHBOARD -->
+                <a href="Progress-Dashboard.html" id="progress-dashboard" class="card cg-3d-card">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+                    </div>
+                    <h3>Progress Dashboard</h3>
+                    <p>Track your learning journey with graphs.</p>
+                    <span class="card-link">
+                        Explore <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </span>
+                </a>
 
-            <span class="card-link">
-                Explore <i class="fa-solid fa-arrow-right"></i>
-            </span>
-
-        </a>
-
-
-        <!-- APTITUDE TEST -->
-        <a href="#" class="card cg-3d-card">
-
-            <div class="card-icon">
-                <i class="fa-solid fa-brain"></i>
             </div>
 
-            <h3>Aptitude Test</h3>
+        </section>
 
-            <p>
-                Practice Quantitative, Logical and Verbal questions.
-            </p>
-
-            <span class="card-link">
-                Explore <i class="fa-solid fa-arrow-right"></i>
-            </span>
-
-        </a>
-
-
-        <!-- CODING PRACTICE -->
-        <a href="#" class="card cg-3d-card">
-
-            <div class="card-icon">
-                <i class="fa-solid fa-code"></i>
-            </div>
-
-            <h3>Coding Practice</h3>
-
-            <p>
-                Solve coding challenges in multiple languages.
-            </p>
-
-            <span class="card-link">
-                Explore <i class="fa-solid fa-arrow-right"></i>
-            </span>
-
-        </a>
-
-
-        <!-- AI INTERVIEW -->
-        <a href="#" class="card cg-3d-card">
-
-            <div class="card-icon">
-                <i class="fa-solid fa-microphone"></i>
-            </div>
-
-            <h3>AI Interview</h3>
-
-            <p>
-                Practice HR and Technical Interviews.
-            </p>
-
-            <span class="card-link">
-                Explore <i class="fa-solid fa-arrow-right"></i>
-            </span>
-
-        </a>
-
-    </section>
-
-
-    <!-- PROGRESS DASHBOARD -->
-    <section class="progress-dashboard-section">
-
-        <a href="#" id="progress-dashboard" class="card cg-3d-card">
-
-            <div class="card-icon">
-                <i class="fa-solid fa-chart-line"></i>
-            </div>
-
-            <h3>Progress Dashboard</h3>
-
-            <p>
-                Track your learning journey with graphs.
-            </p>
-
-            <span class="card-link">
-                Explore <i class="fa-solid fa-arrow-right"></i>
-            </span>
-
-        </a>
-
-    </section>
-
-</section>
-
-    </section>
+    </main>
     <!-- end of .hero -->
 
     <script>
@@ -204,7 +163,7 @@
             }, 4400);
         }
     </script>
-    <script src="js/3d-card.js"></script>
+    <script src="js/progress.js"></script>
 </body>
 
 </html>

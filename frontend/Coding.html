@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerGenie AI - Coding Practice</title>
+<link rel="stylesheet" href="css/coding.css">
+<link rel="stylesheet" href="css/assistant-logo.css">
+</head>
+<body>
+<nav class="navbar">
+    <div class="logo">
+            <i class="fa-solid fa-robot"></i>
+            CareerGenie AI
+        </div>
+    <div>
+        <a href="home.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+    </div>
+    <div>
+        <button class="close-btn"
+        onclick="history.back()">X</button>
+    </div>
+</nav>
+
+<div class="container">
+
+    <h1>Coding Practice</h1>
+    <p class="subtitle">
+        Improve your programming skills with AI-powered coding practice.
+    </p>
+
+    <div class="controls">
+
+        <select id="language">
+            <option>Java</option>
+            <option>Python</option>
+            <option>C</option>
+            <option>C++</option>
+        </select>
+
+        <select id="level">
+            <option>Easy</option>
+            <option>Medium</option>
+            <option>Hard</option>
+        </select>
+
+    </div>
+
+    <div class="main">
+
+        <div class="card">
+
+            <h2>Coding Question</h2>
+
+            <h3 id="questionTitle">Question 1: Even or Odd</h3>
+
+            <p class="question" id="questionText">
+                Write a program to check whether a given number
+                is even or odd.
+                <br><br>
+                Example:
+                <br>
+                Input: 10
+                <br>
+                Output: Even
+            </p>
+
+            <button onclick="previousQuestion()">Previous</button>
+            <button onclick="nextQuestion()">Next</button>
+
+        </div>
+
+        <div class="card">
+
+            <h2>Code Editor</h2>
+
+            <label>Select Language and write your code:</label>
+
+            <textarea id="code" placeholder="Write your code here..."></textarea>
+
+            <button onclick="runCode()">Run Code</button>
+            <button onclick="submitCode()">Submit Answer</button>
+
+            <h3 style="margin-top:25px;">Output</h3>
+
+            <div class="output" id="output">
+                Your output will appear here...
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

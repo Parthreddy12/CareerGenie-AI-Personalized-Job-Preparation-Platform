@@ -1,0 +1,162 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #020b20;
+    color: white;
+}
+.navbar {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    padding: 20px 80px;
+
+    background: #1e3a8a;
+
+    color: white;
+
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+
+    border-bottom: 1px solid rgba(37, 99, 235, 0.2);
+
+    z-index: 1000;
+
+}
+
+
+.logo {
+    color: #168cff;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.navbar a {
+    color: white;
+    text-decoration: none;
+    margin-left: 25px;
+
+}
+
+.container {
+    padding: 35px;
+}
+
+h1 {
+    color: #168cff;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #aaa;
+    margin-bottom: 30px;
+}
+
+.controls {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+select {
+    padding: 12px;
+    background: #0b1c3d;
+    color: white;
+    border: 1px solid #168cff;
+    border-radius: 6px;
+}
+
+.main {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 25px;
+}
+
+.card:hover {
+    color:white;
+    background:#0b1c3d;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #17365f;
+    color:white;
+    background: rgba(0, 0, 0, 0.45);
+    filter: drop-shadow(0 0 10px rgb(0, 81, 255));
+    transform: translateY(-10px);
+    border: none;
+    box-shadow: 0 5px 10px rgb(0, 81, 255);
+    border-bottom: 1.5px solid rgb(1, 81, 255);
+}
+
+.card h2 {
+    color: #dfe3e7;
+    margin-bottom: 20px;
+}
+
+.question {
+    line-height: 1.8;
+    color: #ddd;
+}
+
+textarea {
+    width: 100%;
+    height: 300px;
+    background: #010817;
+    color: #00ff9d;
+    border: 1px solid #168cff;
+    padding: 15px;
+    border-radius: 8px;
+    resize: vertical;
+    margin-top: 15px;
+    font-size: 15px;
+}
+
+button {
+    padding: 11px 22px;
+    background: #168cff;
+    border: none;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 15px;
+    margin-right: 8px;
+}
+
+button:hover {
+    background: #0066cc;
+}
+
+.output {
+    background: #010817;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 6px;
+    min-height: 50px;
+    color: #00ff9d;
+}
+.close-btn{
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    background: transparent;
+    color: white;
+    border:none;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 2px;
+}
+

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerGenie AI - Aptitude Test</title>
+<link rel="stylesheet" href="css/apptitude.css">
+</head>
+
+<body>
+
+<header>
+    <div class="logo"> CareerGenie <span>AI</span></div>
+    <a href="Home.html">Back to Home</a>
+</header>
+
+<div class="container" id="homeSection">
+
+    <h1>Aptitude <span>Test</span></h1>
+
+    <p class="subtitle">
+        Practice smarter and improve your placement preparation.
+    </p>
+
+    <div class="cards">
+
+        <div class="card">
+            <div class="icon">🔢</div>
+            <h3>Quantitative Aptitude</h3>
+            <p>Practice Mathematics, Numbers and Percentages.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">🧩</div>
+            <h3>Logical Reasoning</h3>
+            <p>Improve logical thinking and problem solving.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">📖</div>
+            <h3>Verbal Ability</h3>
+            <p>Improve English Grammar and Vocabulary.</p>
+        </div>
+
+    </div>
+
+    <p style="margin-bottom:20px">
+        📝 10 Questions &nbsp; | &nbsp;
+        ⏱️ 10 Minutes &nbsp; | &nbsp;
+        🎯 1 Mark Each
+    </p>
+
+    <button onclick="startTest()">Start Test →</button>
+
+</div>
+
+
+<!-- Test Section -->
+
+<div class="container" id="testSection">
+
+    <div class="test-header">
+        <h2>Aptitude Challenge</h2>
+        <div id="timer">10:00</div>
+    </div>
+
+    <p id="questionNumber"></p>
+
+    <h3 id="question"></h3>
+
+    <div id="options"></div>
+
+    <div class="navigation">
+
+        <button onclick="previousQuestion()" id="prevBtn">
+            Previous
+        </button>
+
+        <button onclick="nextQuestion()" id="nextBtn">
+            Next
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- Result Section -->
+
+<div class="container" id="resultSection">
+
+    <h2>Your Test Result</h2>
+
+    <div id="score"></div>
+
+    <p id="resultMessage"></p>
+
+    <br>
+
+    <button onclick="restartTest()">Try Again</button>
+
+</div>
+

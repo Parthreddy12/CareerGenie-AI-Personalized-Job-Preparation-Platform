@@ -1,0 +1,65 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: #f4f6f9;
+    background:
+        radial-gradient(circle at 0% 30%,
+            #2563eb 0%,
+            rgba(37, 99, 235, 0.5) 15%,
+            rgba(37, 99, 235, 0.15) 30%,
+            transparent 50%),
+        radial-gradient(circle at 100% 80%,
+            #2563eb 0%,
+            rgba(37, 99, 235, 0.4) 15%,
+            rgba(37, 99, 235, 0.1) 30%,
+            transparent 50%),
+        #000000;
+}
+.forgot{
+    width: 450px;
+    background: white;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(14, 32, 136, 0.932);
+}
+.forgot input{
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    outline: none;
+}
+
+.forgot input:focus{
+    border-color: #4a90e2;
+}
+
+.forgot button{
+    width: 100%;
+    padding: 13px;
+    background: #4a90e2;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+    margin-top: 20px;
+}
+
+.forgot button:hover{
+    background: #357abd;
+}
+.forgot input::placeholder{
+    font-size: large;
+}
+

@@ -1,0 +1,255 @@
+/* CareerGenie AI - homepage behaviour
+   Put this file at js/home.js */
+
+(() => {
+    "use strict";
+
+    /* ---------- CONFIG: change these if your routes differ ---------- */
+    const LOGIN_PAGE = "Login.html";            // your existing login page
+    const AUTH_STATUS_URL = "/api/auth/status"; // Flask endpoint, see flask_auth_snippet.py
+    const DEFAULT_AFTER_LOGIN = "Progress-Dashboard.html"; // where "Get Started" lands after login
+
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+    const nav = $("#site-nav");
+    const navMenu = $("#nav-menu");
+    const navToggle = $("#nav-toggle");
+    const servicesBtn = $("#services-btn");
+    const servicesPanel = $("#services-panel");
+    const modal = $("#login-modal");
+    const frame = $("#login-frame");
+
+    let lastFocus = null;
+
+
+    /* ---------- Real authentication check (Flask session) ---------- */
+    async function isAuthenticated() {
+        try {
+            const res = await fetch(AUTH_STATUS_URL, {
+                credentials: "same-origin",
+                headers: { Accept: "application/json" },
+                cache: "no-store"
+            });
+            if (!res.ok) return false;
+            const data = await res.json();
+            return data.authenticated === true;
+        } catch (err) {
+            // If the server cannot confirm a session, treat the visitor as logged out.
+            console.warn("Auth status could not be checked.", err);
+            return false;
+        }
+    }
+
+
+    /* ---------- Mobile menu ---------- */
+    function setMenu(open) {
+        navMenu.classList.toggle("open", open);
+        navToggle.setAttribute("aria-expanded", String(open));
+        navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    }
+
+    navToggle.addEventListener("click", () => {
+        const open = navToggle.getAttribute("aria-expanded") !== "true";
+        if (!open) closeServices();
+        setMenu(open);
+    });
+
+
+    /* ---------- Services dropdown ---------- */
+    function openServices() {
+        servicesPanel.hidden = false;
+        // Next frame, so the opening transition runs
+        requestAnimationFrame(() => servicesPanel.classList.add("open"));
+        servicesBtn.setAttribute("aria-expanded", "true");
+    }
+
+    function closeServices() {
+        if (servicesPanel.hidden) return;
+        servicesPanel.classList.remove("open");
+        servicesBtn.setAttribute("aria-expanded", "false");
+        const done = () => { if (!servicesPanel.classList.contains("open")) servicesPanel.hidden = true; };
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        reduce ? done() : setTimeout(done, 320);
+    }
+
+    function toggleServices() {
+        servicesPanel.classList.contains("open") ? closeServices() : openServices();
+    }
+
+    servicesBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleServices();
+    });
+
+    $("#explore-services").addEventListener("click", (e) => {
+        e.stopPropagation();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        openServices();
+    });
+
+    $("[data-footer-services]").addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        openServices();
+    });
+
+    // Close when clicking outside
+    document.addEventListener("click", (e) => {
+        if (!servicesPanel.hidden && !servicesPanel.contains(e.target) && !servicesBtn.contains(e.target)) {
+            closeServices();
+        }
+    });
+
+    // Normal nav links close menus
+    $$('a.nav-link, .logo').forEach((a) => a.addEventListener("click", () => {
+        closeServices();
+        setMenu(false);
+    }));
+
+
+    /* ---------- Service cards: authentication gate ---------- */
+    $$("[data-service]").forEach((link) => {
+        link.addEventListener("click", async (e) => {
+            e.preventDefault();
+            const target = link.dataset.service;
+
+            closeServices();
+            setMenu(false);
+
+            if (await isAuthenticated()) {
+                window.location.href = target;     // Case 2: already logged in
+            } else {
+                openLogin(target);                 // Case 1: login first, then open the service
+            }
+        });
+    });
+
+
+    /* ---------- Login popup (reuses the existing login page) ---------- */
+    function openLogin(next) {
+        lastFocus = document.activeElement;
+        const dest = next || DEFAULT_AFTER_LOGIN;
+
+        try { sessionStorage.setItem("cg_pending_service", dest); } catch (e) { }
+
+        // "embed=1" lets Flask send the visitor to the top window after login.
+        frame.src = `${LOGIN_PAGE}?embed=1&next=${encodeURIComponent(dest)}`;
+
+        modal.hidden = false;
+        requestAnimationFrame(() => modal.classList.add("open"));
+        document.body.classList.add("no-scroll");
+        $(".modal-close", modal).focus();
+    }
+
+    function closeLogin() {
+        if (modal.hidden) return;
+        modal.classList.remove("open");
+        document.body.classList.remove("no-scroll");
+        const done = () => { modal.hidden = true; frame.src = "about:blank"; };
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        reduce ? done() : setTimeout(done, 350);
+        if (lastFocus) lastFocus.focus();
+    }
+
+    // "Get Started" buttons: skip the popup if already signed in
+    $$("[data-open-login]").forEach((btn) => btn.addEventListener("click", async () => {
+        closeServices();
+        setMenu(false);
+        if (await isAuthenticated()) {
+            window.location.href = DEFAULT_AFTER_LOGIN;
+        } else {
+            openLogin(DEFAULT_AFTER_LOGIN);
+        }
+    }));
+
+    $$("[data-close-login]").forEach((el) => el.addEventListener("click", closeLogin));
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        closeLogin();
+        closeServices();
+        setMenu(false);
+    });
+
+    // Optional: the login page can tell this page that login worked
+    window.addEventListener("message", (e) => {
+        if (e.origin !== window.location.origin) return;
+        if (e.data && e.data.type === "cg-login-success") {
+            window.location.href = e.data.next || DEFAULT_AFTER_LOGIN;
+        }
+    });
+
+
+    /* ---------- Active nav link while scrolling ---------- */
+    const spyLinks = $$(".nav-link[data-section]");
+    // Home = the hero section, the others use their own ids
+    const spyTargets = {
+        home: $(".hero"),
+        about: $("#about"),
+        contact: $("#contact")
+    };
+
+    if ("IntersectionObserver" in window) {
+        const spy = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                const key = Object.keys(spyTargets).find((k) => spyTargets[k] === entry.target);
+                spyLinks.forEach((l) => l.classList.toggle("active", l.dataset.section === key));
+            });
+        }, { rootMargin: "-45% 0px -50% 0px" });
+
+        Object.values(spyTargets).filter(Boolean).forEach((el) => spy.observe(el));
+    }
+
+
+    /* ---------- Scroll reveal ---------- */
+    const revealEls = $$(".reveal");
+    if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries, obs) => {
+            entries.forEach((en) => {
+                if (en.isIntersecting) {
+                    en.target.classList.add("in-view");
+                    obs.unobserve(en.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        revealEls.forEach((el, i) => {
+            el.style.transitionDelay = `${(i % 3) * 80}ms`;
+            io.observe(el);
+        });
+    } else {
+        revealEls.forEach((el) => el.classList.add("in-view"));
+    }
+
+
+    /* ---------- Glowing particles ---------- */
+    const particles = $("#particles");
+    if (particles && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        for (let i = 0; i < 24; i++) {
+            const p = document.createElement("span");
+            p.style.setProperty("--x", `${Math.random() * 100}%`);
+            p.style.setProperty("--y", `${20 + Math.random() * 75}%`);
+            p.style.setProperty("--s", `${2 + Math.random() * 4}px`);
+            p.style.setProperty("--d", `${4 + Math.random() * 5}s`);
+            p.style.setProperty("--delay", `${Math.random() * 6}s`);
+            particles.appendChild(p);
+        }
+    }
+
+
+    /* ---------- Direct URL to a protected page: Flask sends ?login=1&next=/page ---------- */
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("login") === "1") {
+        const next = params.get("next");
+        // Only same-site relative paths are accepted
+        openLogin(next && next.startsWith("/") && !next.startsWith("//") ? next : null);
+    }
+
+
+    /* ---------- Misc ---------- */
+    const year = $("#year");
+    if (year) year.textContent = new Date().getFullYear();
+})();

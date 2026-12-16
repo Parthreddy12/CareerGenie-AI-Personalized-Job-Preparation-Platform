@@ -1,0 +1,181 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #020b20;
+    color: white;
+}
+
+/* Navbar */
+nav {
+    background: #03102b;
+    padding: 18px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 25px;
+    color: #168cff;
+    font-weight: bold;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 25px;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: #168cff;
+}
+
+/* Hero */
+.hero {
+    text-align: center;
+    padding: 80px 20px;
+    background: linear-gradient(135deg, #03102b, #064477);
+}
+
+.hero h1 {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.hero span {
+    color: #168cff;
+}
+
+.hero p {
+    color: #d0e3f7;
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+/* Sections */
+section {
+    padding: 65px 8%;
+}
+
+.heading {
+    text-align: center;
+    color: #168cff;
+    font-size: 32px;
+    margin-bottom: 30px;
+}
+
+.description {
+    max-width: 850px;
+    text-align: center;
+    margin: auto;
+    line-height: 1.9;
+    color: #cbd5e1;
+    font-size: 16px;
+}
+
+/* Mission */
+.cards {
+    display: grid;
+    grid-template-columns:
+    repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+}
+
+.card {
+    background: #071a38;
+    padding: 30px 22px;
+    border: 1px solid #123b68;
+    border-radius: 15px;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    border-color: #168cff;
+    box-shadow: 0 8px 25px #168cff30;
+}
+
+.card h3 {
+    color: #168cff;
+    margin-bottom: 15px;
+}
+
+.card p {
+    color: #cbd5e1;
+    line-height: 1.7;
+}
+
+/* Team */
+.team-section {
+    background: #030e24;
+}
+
+.member-card {
+    background: #071a38;
+    padding: 30px 20px;
+    border-radius: 15px;
+    border: 1px solid #123b68;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.member-card:hover {
+    transform: translateY(-8px);
+    border-color: #168cff;
+}
+
+.team-container {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.member {
+  text-align: center;
+  background: #03102b;
+  padding: 20px;
+  border-radius: 15px;
+  width: 220px;
+  color: white;
+}
+
+.member img {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #168cff;
+}
+
+.member:hover {
+  transform: translateY(-8px);
+  transition: 0.3s;
+}
+
+/* Responsive */
+@media(max-width: 650px) {
+    nav {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav a {
+        margin: 7px;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    section {
+        padding: 45px 6%;
+    }
+}

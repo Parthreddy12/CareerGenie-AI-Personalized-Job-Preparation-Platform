@@ -694,34 +694,33 @@ button:focus-visible {
 
 .modal-box {
     position: relative;
-    width: min(460px, 100%);
-    height: min(640px, 92vh);
-    padding: 6px;
-    background: linear-gradient(145deg, rgba(20, 32, 54, 0.9), rgba(6, 10, 20, 0.95));
-    border: 1px solid rgba(0, 217, 255, 0.45);
-    border-radius: 24px;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 0 50px rgba(37, 99, 235, 0.5);
+    width: min(500px, 100%);
+    height: min(520px, 92vh);
     opacity: 0;
     transform: scale(0.92) translateY(10px);
     transition: opacity var(--fast) ease, transform var(--slow) var(--ease);
+    visibility: visible;
 }
 
 .modal.open .modal-backdrop { opacity: 1; }
-.modal.open .modal-box { opacity: 1; transform: none; }
+.modal.open .modal-box {
+    opacity: 1 !important;
+    transform: none !important;
+    visibility: visible !important;
+}
 
 .modal-box iframe {
     width: 100%;
     height: 100%;
     border: 0;
-    border-radius: 18px;
     background: transparent;
-    color-scheme: dark;
+    color-scheme: normal;
 }
 
 .modal-close {
     position: absolute;
-    top: -14px;
-    right: -14px;
+    top: 14px;
+    right: 14px;
     z-index: 2;
     display: grid;
     place-items: center;
@@ -837,7 +836,7 @@ button:focus-visible {
     .steps, .services-grid { grid-template-columns: 1fr; }
     .why-grid { grid-template-columns: 1fr; }
     .why-item:nth-child(5) { grid-column: auto; }
-    .modal-close { top: 8px; right: 8px; }
+    .modal-close { top: 10px; right: 10px; }
 }
 
 @media (max-width: 360px) {
@@ -860,3 +859,34 @@ button:focus-visible {
     .reveal { opacity: 1; translate: none; }
     .particles { display: none; }
 }
+
+
+/* ==============================================
+   NAV AUTH BUTTONS (Login + Sign Up)
+================================================ */
+
+.nav-auth { display: flex; align-items: center; gap: 12px; }
+
+.btn-outline {
+    color: #fff;
+    background: rgba(37, 99, 235, 0.08);
+    border-color: rgba(37, 99, 235, 0.7);
+    box-shadow: 0 0 18px rgba(37, 99, 235, 0.22);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .btn-outline:hover {
+        transform: translateY(-3px);
+        border-color: var(--cyan-glow);
+        background: rgba(0, 234, 255, 0.1);
+        box-shadow: 0 12px 30px rgba(0, 234, 255, 0.25);
+    }
+}
+
+@media (max-width: 900px) {
+    .nav-auth { flex-direction: column; align-items: stretch; width: 100%; }
+}
+
+/* Hero visual: keep the orbit centred and fully inside its column */
+.hero-visual { overflow: visible; }
+.hero-visual .cg-orbit { width: min(100%, 540px); }

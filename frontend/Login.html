@@ -1,24 +1,98 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
+
 <head>
-    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>login page</title>
-    <link rel="stylesheet" href="css/login.css" />
+    <title>CareerGenie AI - Login</title>
+
+    <script>
+        if (new URLSearchParams(location.search).get("embed") === "1") {
+            document.documentElement.classList.add("embed");
+        }
+    </script>
+
+    <link rel="stylesheet" href="/frontend/css/login.css">
 </head>
+
 <body>
-<div class="login-container">
-    <div class="login">
-        <div class="form">
 
-        <input type="user" placeholder="Username">
-        <input type="password" placeholder="Password">
+    <div class="login-container">
+        <div class="login">
+            <div class="form">
 
-        <a href="forgot.html">Forgot Password?</a>
-        <button>Login</button>
+                <input type="text" id="user_id" placeholder="Username" autocomplete="username">
 
-        <p>Don't have an account? <a href="signup.html">Sign Up</a></p>
+                <input type="password" id="password" placeholder="Password" autocomplete="current-password">
+
+                <a href="forgot.html" target="_top">Forgot Password?</a>
+
+                <button type="button" id="loginBtn">Login</button>
+
+                <p>
+                    Don't have an account?
+                    <a href="signup.html" target="_top">Sign Up</a>
+                </p>
+
+                <p id="loginMessage"></p>
+
+            </div>
         </div>
     </div>
-</div>
+
+    <script>
+        async function doLogin() {
+            const userId = document.getElementById("user_id").value.trim();
+            const password = document.getElementById("password").value;
+            const message = document.getElementById("loginMessage");
+
+            if (!userId || !password) {
+                message.textContent = "Please enter username and password.";
+                return;
+            }
+            const BACKEND_URL = "http://127.0.0.1:5000";
+            const FRONTEND_URL = "http://127.0.0.1:5501";
+            const params = new URLSearchParams(window.location.search);
+            const rawNext = params.get("next");
+            const next = rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//")
+                ? rawNext
+                : "Progress-Dashboard.html";
+
+            try {
+                // Relative URL: same address as the page, so the session cookie always works
+                const response = await fetch(`${BACKEND_URL}/api/admin/login`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include",
+                    body: JSON.stringify({ user_id: userId, password: password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.status === "success") {
+                    message.textContent = "Login successful!";
+                    if (window.parent !== window && params.get("embed") === "1") {
+                        window.parent.postMessage({
+                            type: "cg-login-success",
+                            next: next
+                        }, FRONTEND_URL);
+                    } else {
+                        window.location.href = next;
+                    }
+                } else {
+                    message.textContent = data.message || "Login failed.";
+                }
+            } catch (error) {
+                message.textContent = "Unable to connect to the server.";
+                console.error(error);
+            }
+        }
+
+        document.getElementById("loginBtn").addEventListener("click", doLogin);
+        document.addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+    </script>
+
 </body>
+
 </html>

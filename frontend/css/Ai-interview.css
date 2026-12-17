@@ -1,0 +1,162 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #020b20;
+    color: white;
+}
+
+.navbar {
+    background: #03102b;
+    padding: 18px 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #18345d;
+}
+
+.logo {
+    color: #168cff;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.navbar a {
+    color: white;
+    text-decoration: none;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.heading h1 {
+    color: #168cff;
+    margin-bottom: 10px;
+}
+
+.heading p {
+    color: #aabbd3;
+}
+
+.interview-box {
+    background: #0a1934;
+    border: 1px solid #193c68;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.ai-profile {
+    text-align: center;
+    padding: 20px;
+}
+
+.ai-icon {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    background: #168cff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 38px;
+    margin: auto auto 15px;
+}
+
+.ai-profile h2 {
+    margin-bottom: 8px;
+}
+
+.ai-profile p {
+    color: #aabbd3;
+}
+
+.progress {
+    height: 8px;
+    background: #243958;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+
+.progress-bar {
+    width: 0%;
+    height: 8px;
+    background: #168cff;
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+.question {
+    font-size: 19px;
+    line-height: 1.6;
+    margin: 20px 0;
+}
+
+textarea {
+    width: 100%;
+    height: 130px;
+    background: #03102b;
+    border: 1px solid #345477;
+    border-radius: 10px;
+    padding: 15px;
+    color: white;
+    resize: vertical;
+    outline: none;
+    font-size: 15px;
+}
+
+textarea:focus {
+    border-color: #168cff;
+}
+
+button {
+    background: #168cff;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+button:hover {
+    background: #0870d1;
+}
+
+.feedback {
+    display: none;
+    margin-top: 20px;
+    padding: 18px;
+    background: #10284a;
+    border-radius: 10px;
+    line-height: 1.7;
+}
+
+.footer {
+    text-align: center;
+    color: #8295b1;
+    padding: 25px;
+}
+
+@media(max-width:600px) {
+    .navbar {
+        padding: 15px;
+    }
+
+    .container {
+        margin: 15px auto;
+    }
+}

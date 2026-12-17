@@ -7,8 +7,8 @@ your existing login already sets.
 
 from functools import wraps
 from urllib.parse import urlparse
-
 from flask import jsonify, redirect, request, session, url_for
+
 
 
 # 1) Tell the homepage whether a REAL Flask session exists ------------------

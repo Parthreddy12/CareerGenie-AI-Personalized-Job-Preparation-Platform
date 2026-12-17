@@ -486,3 +486,135 @@ input[type="file"] {
         border-bottom: 1px solid #21416e;
     }
 }
+/* =====================================================================
+   ADDED FOR RESUME ANALYSIS RESULTS (existing styles above are unchanged)
+   ===================================================================== */
+
+.score-circle { transition: box-shadow 0.4s ease; }
+
+.score-rating {
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 16px;
+    min-height: 24px;
+}
+
+.score-eval {
+    color: #b7c8e5;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+    margin-top: 6px;
+}
+
+.score-note {
+    color: #6983a8;
+    font-size: 11px;
+    line-height: 1.5;
+    margin-top: 22px;
+}
+
+.progress div { transition: width 1s ease, background 0.4s ease; }
+
+.upload-box.drag-over {
+    background: rgba(20, 120, 255, 0.25);
+    border-color: #18bfff;
+}
+
+#uploadBtn { margin-top: 12px; }
+#uploadBtn:disabled { opacity: 0.6; cursor: not-allowed; }
+#uploadStatus { margin: 14px 15px 0; min-height: 20px; }
+#uploadStatus.error { color: #ff5252; }
+#uploadStatus.ok { color: #36dc91; }
+
+.spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid #173a70;
+    border-top-color: #18c5ff;
+    border-radius: 50%;
+    vertical-align: -2px;
+    animation: cg-spin 0.8s linear infinite;
+}
+@keyframes cg-spin { to { transform: rotate(360deg); } }
+
+.results-section { margin-top: 20px; }
+
+/* corrections */
+.correction {
+    background: #071d40;
+    border: 1px solid #183c72;
+    border-left: 4px solid #ffd23f;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+}
+.correction.sev-high { border-left-color: #ff5252; }
+.correction.sev-low { border-left-color: #18c5ff; }
+.correction-head {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; margin-bottom: 8px;
+}
+.correction h4 { font-size: 16px; }
+.correction p { color: #c4d2e8; font-size: 14px; line-height: 1.6; margin-top: 4px; }
+.correction p b { color: #fff; }
+.sev-badge {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+    padding: 3px 10px; border-radius: 20px; background: #17345f; color: #b7c8e5;
+    white-space: nowrap;
+}
+
+/* jobs */
+.job-note { color: #91a6c7; font-size: 13px; margin: -12px 0 18px; }
+.jobs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+}
+.job-card {
+    background: #071d40;
+    border: 1px solid #183c72;
+    border-radius: 14px;
+    padding: 18px;
+}
+.job-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.job-top h4 { font-size: 17px; }
+.match-pill {
+    background: linear-gradient(90deg, #1478ff, #18bdfb);
+    border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: bold;
+    white-space: nowrap;
+}
+.job-why { color: #c4d2e8; font-size: 13px; line-height: 1.6; margin: 12px 0 4px; }
+.job-label { color: #6983a8; font-size: 11px; text-transform: uppercase; margin: 12px 0 6px; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 12px; padding: 4px 10px; border-radius: 14px; border: 1px solid transparent; }
+.tag-neutral { background: #12376b; color: #b7c8e5; }
+.tag-good { background: rgba(54, 220, 145, 0.12); color: #36dc91; border-color: rgba(54, 220, 145, 0.35); }
+.tag-bad { background: rgba(255, 82, 82, 0.12); color: #ff7a7a; border-color: rgba(255, 82, 82, 0.35); }
+.tag-learn { background: rgba(24, 197, 255, 0.12); color: #18c5ff; border-color: rgba(24, 197, 255, 0.35); }
+
+@media(max-width: 700px) {
+    .jobs-grid { grid-template-columns: 1fr; }
+    .correction-head { flex-direction: column; align-items: flex-start; }
+}
+
+.upload-box { padding: 25px 15px; }
+
+
+/* ===== PAGE FOOTER (matches the rest of the site) ===== */
+.page-footer {
+    margin-top: 30px;
+    padding: 18px 4px 4px;
+    border-top: 1px solid #173a70;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    justify-content: space-between;
+    align-items: center;
+    color: #6983a8;
+    font-size: 13px;
+}
+.page-footer nav { display: flex; gap: 18px; }
+.page-footer a { color: #91a6c7; text-decoration: none; transition: color 0.3s; }
+.page-footer a:hover { color: #18c5ff; }

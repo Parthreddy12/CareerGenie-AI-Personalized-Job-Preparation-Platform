@@ -81,3 +81,22 @@ body{
 }
 
 
+
+
+/* ---- Popup mode: Login.html?embed=1 inside the homepage modal ---- */
+html.embed,
+html.embed body {
+    background: transparent;
+}
+
+html.embed body {
+    height: 100vh;
+    padding: 20px;
+}
+
+html.embed .login {
+    width: 100%;
+    max-width: 450px;
+    padding: 32px 28px;
+    box-shadow: 0 0 0 1px rgba(0, 217, 255, 0.45), 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(37, 99, 235, 0.55);
+}

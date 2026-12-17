@@ -2,169 +2,121 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="About CareerGenie AI, an AI-powered job preparation platform, and the team behind it.">
 <title>About Us | CareerGenie AI</title>
 <link rel="stylesheet" href="css/About.css">
 </head>
-
 <body>
 
-<!-- Navbar -->
-<nav>
-    <div class="logo">CareerGenie AI</div>
-    <div>
-        <a href="home.html">Home</a>
-        <a href="About.html">About Us</a>
-        <a href="contact.html">Contact</a>
-    </div>
-</nav>
+<canvas id="particles" aria-hidden="true"></canvas>
+<div class="glow glow--a" aria-hidden="true"></div>
+<div class="glow glow--b" aria-hidden="true"></div>
 
-<!-- Hero Section -->
-<div class="hero">
-    <h1>About <span>CareerGenie AI</span></h1>
+<div class="page">
 
-    <p>
-        Empowering Students. Building Skills.
-        Preparing for a Better Future.
-    </p>
+    <!-- Header -->
+    <header class="nav">
+        <div class="logo">CareerGenie AI</div>
+        <nav class="nav-links" aria-label="Main navigation">
+            <a href="home.html">Home</a>
+            <a href="About.html" class="active" aria-current="page">About Us</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+    </header>
+
+    <main class="main">
+
+        <!-- Intro + mission/vision -->
+        <section class="intro" aria-labelledby="about-title">
+            <div class="intro__text">
+                <h1 id="about-title">About <span class="grad-text">CareerGenie AI</span></h1>
+                <p>
+                    CareerGenie AI is a personalized job preparation platform that brings
+                    resume analysis, aptitude tests, coding practice and AI mock interviews
+                    into one place, so students and job seekers can prepare smarter.
+                </p>
+            </div>
+
+            <div class="mv">
+                <article class="glass mv__card">
+                    <span class="icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+                    </span>
+                    <div>
+                        <h2>Our mission</h2>
+                        <p>Make intelligent career preparation accessible and effective for students and job seekers.</p>
+                    </div>
+                </article>
+                <article class="glass mv__card">
+                    <span class="icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </span>
+                    <div>
+                        <h2>Our vision</h2>
+                        <p>Build a smarter future where everyone can prepare confidently for career opportunities.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Team: 1 guide + 4 members -->
+        <section class="team" aria-labelledby="team-title">
+            <h2 id="team-title" class="team__title">Meet our team</h2>
+
+            <ul class="team__grid">
+
+                <!-- Project guide (EDIT: replace the name and photo) -->
+                <!-- <li class="glass person person--guide" data-tilt>
+                    <span class="badge">Project Guide</span>
+                    <div class="avatar" data-initials="PG">
+                        <img src="images/guide.jpg" alt="Portrait of our project guide" loading="lazy">
+                    </div>
+                    <h3>Priyanka Shine</h3>
+                    <p class="role">Our Teacher &amp; Mentor</p>
+                </li> -->
+
+                <li class="glass person" data-tilt>
+                    <div class="avatar" data-initials="VP">
+                        <img src="images/vaishnavi.jpeg" alt="Portrait of Vaishnavi Pawar" loading="lazy">
+                    </div>
+                    <h3>Vaishnavi Pawar</h3>
+                    <p class="role">Frontend Developer</p>
+                </li>
+
+                <li class="glass person" data-tilt>
+                    <div class="avatar" data-initials="SK">
+                        <img src="images/sagar.jpg" alt="Portrait of Sagar Kakde" loading="lazy">
+                    </div>
+                    <h3>Sagar Kakde</h3>
+                    <p class="role">Backend Developer</p>
+                </li>
+
+                <li class="glass person" data-tilt>
+                    <div class="avatar" data-initials="SC">
+                        <img src="images/sakshi.jpg" alt="Portrait of Sakshi Chavan" loading="lazy">
+                    </div>
+                    <h3>Sakshi Chavan</h3>
+                    <p class="role">Database Developer</p>
+                </li>
+
+                <li class="glass person" data-tilt>
+                    <div class="avatar" data-initials="PB">
+                        <img src="images/parth.jpg" alt="Portrait of Parth Barure" loading="lazy">
+                    </div>
+                    <h3>Parth Barure</h3>
+                    <p class="role">AI/ML Developer</p>
+                </li>
+
+            </ul>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">© 2026 CareerGenie AI | All Rights Reserved</footer>
 </div>
 
-<!-- About Project -->
-<section>
-    <h2 class="heading">Who We Are</h2>
-
-    <p class="description">
-        CareerGenie AI – Personalized Job Preparation Platform
-        is an AI-powered platform designed to help students
-        and job seekers prepare for their dream careers.
-
-        Our platform provides aptitude preparation,
-        coding practice, interview preparation and
-        AI-based resume analysis in one place.
-
-        Our goal is to make job preparation easier,
-        smarter and more effective.
-    </p>
-</section>
-
-<!-- Mission and Vision -->
-<section>
-    <h2 class="heading">Our Mission & Vision</h2>
-
-    <div class="cards">
-
-        <div class="card">
-            <h3>🎯 Our Mission</h3>
-            <p>
-                To provide personalized job preparation
-                resources and help students improve
-                their technical and professional skills.
-            </p>
-        </div>
-
-        <div class="card">
-            <h3>🚀 Our Vision</h3>
-            <p>
-                To create a smarter future where every
-                student can prepare confidently for
-                career opportunities using AI technology.
-            </p>
-        </div>
-
-    </div>
-</section>
-
-<!-- Our Features -->
-<section>
-    <h2 class="heading">What We Offer</h2>
-
-    <div class="cards">
-
-        <div class="card">
-            <h3>🧠 Aptitude Preparation</h3>
-            <p>
-                Practice aptitude questions and
-                improve logical thinking.
-            </p>
-        </div>
-
-        <div class="card">
-            <h3>💻 Coding Practice</h3>
-            <p>
-                Improve programming skills through
-                coding exercises and challenges.
-            </p>
-        </div>
-
-        <div class="card">
-            <h3>🎤 Interview Preparation</h3>
-            <p>
-                Prepare for technical and HR
-                interviews with confidence.
-            </p>
-        </div>
-
-        <div class="card">
-            <h3>📄 Resume Analysis</h3>
-            <p>
-                Analyze resumes and receive
-                suggestions for improvement.
-            </p>
-        </div>
-
-    </div>
-</section>
-
-<!-- Team Section -->
-<section class="team-section">
-
-    <h2 class="heading">Meet Our Team</h2>
-
-    <p class="description" style="margin-bottom:35px;">
-        We are a team of four developers working together
-        to build CareerGenie AI.
-        Each member contributes their skills and knowledge
-        to make this project successful.
-    </p>
-        <div class="team-container">
-        <div class="member">
-        <img src="Images/vaishnavi.jpeg" alt="Vaishnavi">
-        <h3>Vaishnavi Pawar</h3>
-     <p>Frontend Developer</p>
-        </div>
-              <div class="member">
-              <img src="images/sagar.jpg" alt="Sagar">
-              <h3>Sagar Kakde</h3>
-                <p>Backend Developer</p>
-        </div>
-            <div class="member">
-            <img src="images/sakshi.jpg" alt="Sakshi">
-            <h3>Sakshi Chavan</h3>
-            <p>Database Developer</p>
-        </div>
-            <div class="member">
-            <img src="images/parth.jpg" alt="Parth">
-            <h3>Parth Barure</h3>
-            <p>AI/ML Developer</p>
-        </div>
-    </div>
-</section>
-
-<!-- Contact -->
-<section class="contact">
-
-    <h2>Let's Build Your Future Together!</h2>
-
-    <p>
-        Start learning, improving and preparing
-        for your dream career with CareerGenie AI.
-    </p>
-
-</section>
-
-<footer>
-    © 2026 CareerGenie AI | All Rights Reserved
-</footer>
-
+<script src="js/About.js"></script>
 </body>
 </html>

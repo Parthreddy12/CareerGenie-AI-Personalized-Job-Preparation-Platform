@@ -15,9 +15,11 @@
 
     <header class="navbar">
 
-        <div class="logo">
-            🤖 Career<span>Genie</span> AI
-        </div>
+        <a href="home.html" style="text-decoration:none">
+            <div class="logo">
+                🤖 Career<span>Genie</span> AI
+            </div>
+        </a>
 
 
     </header>
@@ -53,24 +55,32 @@
 
             <div class="submenu" id="jobSubmenu">
 
-                <div class="submenu-item">
-                    🎓 &nbsp; Aptitude Test
-                </div>
+                <a href="Aptitude.html">
+                    <div class="submenu-item">
+                        🎓 &nbsp; Aptitude Test
+                    </div>
+                </a>
 
-                <div class="submenu-item">
-                    💻 &nbsp; Coding Test
-                </div>
+                <a href="Coding.html">
+                    <div class="submenu-item">
+                        💻 &nbsp; Coding Test
+                    </div>
+                </a>
 
-                <div class="submenu-item">
-                    🎤 &nbsp; AI Interview
-                </div>
+                <a href="Ai-interview.html">
+                    <div class="submenu-item">
+                        🎤 &nbsp; AI Interview
+                    </div>
+                </a>
 
             </div>
 
 
-            <div class="menu">
-                📊 &nbsp; Progress Dashboard
-            </div>
+            <a href="Progress-Dashboard.html">
+                <div class="menu">
+                    📊 &nbsp; Progress Dashboard
+                </div>
+            </a>
 
             <div class="menu">
                 ⚙️ &nbsp; Settings
@@ -126,7 +136,7 @@
                                 ☁ Choose File
                             </label>
 
-                            <input type="file" id="resumeFile" accept=".pdf,.doc,.docx">
+                            <input type="file" id="resumeFile" accept=".pdf,.docx">
 
                             <button type="button" id="uploadBtn" class="choose-btn">
                                 Upload Resume
@@ -220,7 +230,7 @@
                             <div class="score-inner">
 
                                 <div class="score">
-                                    78
+                                    --
                                 </div>
 
                                 <div class="score-label">
@@ -231,60 +241,74 @@
 
                         </div>
 
+                        <!-- rating + evaluation (filled by js/resume.js) -->
+                        <div class="score-rating" id="scoreRating"></div>
+                        <p class="score-eval" id="scoreEval"></p>
+
 
                         <div class="score-item">
                             <span>Resume Format</span>
-                            <b>85%</b>
+                            <b>0%</b>
                         </div>
 
                         <div class="progress">
-                            <div style="width:85%"></div>
+                            <div style="width:0%"></div>
                         </div>
 
 
                         <div class="score-item">
                             <span>Keywords</span>
-                            <b>72%</b>
+                            <b>0%</b>
                         </div>
 
                         <div class="progress">
-                            <div style="width:72%"></div>
+                            <div style="width:0%"></div>
                         </div>
 
 
                         <div class="score-item">
                             <span>Skills Match</span>
-                            <b>80%</b>
+                            <b>0%</b>
                         </div>
 
                         <div class="progress">
-                            <div style="width:80%"></div>
+                            <div style="width:0%"></div>
                         </div>
 
 
                         <div class="score-item">
                             <span>Experience</span>
-                            <b>75%</b>
+                            <b>0%</b>
                         </div>
 
                         <div class="progress">
-                            <div style="width:75%"></div>
+                            <div style="width:0%"></div>
                         </div>
 
 
                         <div class="score-item">
                             <span>Education</span>
-                            <b>90%</b>
+                            <b>0%</b>
                         </div>
 
                         <div class="progress">
-                            <div style="width:90%"></div>
+                            <div style="width:0%"></div>
                         </div>
+
+                        <p class="score-note" id="scoreNote">
+                            Estimated ATS compatibility score based on fixed rules.
+                            It is not a score from any specific employer's ATS.
+                        </p>
 
                     </div>
 
 
                     <!-- INSIGHTS -->
+
+                    <div class="insights-card" id="insightsCard" style="display:none">
+                        <h3 class="card-title">✨ Strengths &amp; Gaps</h3>
+                        <div id="insightsList"></div>
+                    </div>
 
 
                     <button class="details-btn" onclick="viewAnalysis()">
@@ -295,12 +319,40 @@
 
             </div>
 
+
+            <!-- ================= DETAILED RESULTS (filled after upload) ================= -->
+
+            <section id="detailedResults" class="results-section" style="display:none">
+
+                <div class="insights-card">
+                    <h3 class="card-title">🛠 Resume Corrections</h3>
+                    <div id="correctionsList"></div>
+                </div>
+
+                <div class="insights-card">
+                    <h3 class="card-title">💼 Recommended Job Roles</h3>
+                    <p class="job-note" id="jobNote"></p>
+                    <div class="jobs-grid" id="jobsList"></div>
+                </div>
+
+            </section>
+
+
+            <footer class="page-footer">
+                <span>&copy; 2026 CareerGenie AI. All rights reserved.</span>
+                <nav aria-label="Footer">
+                    <a href="home.html">Home</a>
+                    <a href="About.html">About Us</a>
+                    <a href="contact.html">Contact Us</a>
+                </nav>
+            </footer>
+
+        </main>
+
     </div>
 
-    </main>
 
-    </div>
-
+    <script src="js/resume.js"></script>
 
     <script>
 
@@ -338,9 +390,10 @@ uploadBtn.addEventListener("click", async function () {
     formData.append("resume", file);
 
     uploadBtn.disabled = true;
-    uploadBtn.textContent = "Uploading...";
+    uploadBtn.textContent = "Analysing...";
+    uploadStatus.className = "";
 
-    uploadStatus.textContent = "Please wait...";
+    CareerGenieResume.setLoading(true);
 
     try {
 
@@ -360,13 +413,18 @@ uploadBtn.addEventListener("click", async function () {
 
         uploadStatus.textContent =
             result.message;
+        uploadStatus.className = "ok";
+
+        CareerGenieResume.render(result);
 
         console.log("Upload result:", result);
 
     } catch (error) {
 
+        CareerGenieResume.clear();
+        uploadStatus.className = "error";
         uploadStatus.textContent =
-            "Upload failed: " + error.message;
+            "Upload failed: " + (error.message || "Cannot reach the server. Is Flask running?");
 
         console.error(error);
 

@@ -6,9 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CareerGenie AI</title>
 
-    <link rel="stylesheet" href="css/home.css">
-    <link rel="stylesheet" href="css/assistant-logo.css">
-    <link rel="stylesheet" href="css/intro.css">
+    <link rel="stylesheet" href="/frontend/css/home.css">
+    <link rel="stylesheet" href="/frontend/css/assistant-logo.css">
+    <link rel="stylesheet" href="/frontend/css/intro.css">
+    <link rel="stylesheet" href="/frontend/css/orbit.css">
 
     <script>
         try {
@@ -20,99 +21,136 @@
         }
     </script>
 
-    <!-- Icon fonts: Material Symbols and Font Awesome -->
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=block">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=block">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 
 <body>
 
-    <!-- INTRO (decorative, so hidden from screen readers) -->
+    <!-- INTRO -->
     <div id="cg-intro" aria-hidden="true">
         <h1 class="cg-intro-title">
             CareerGenie <span>AI</span>
         </h1>
     </div>
 
-    <!-- ============ NAVBAR ============ -->
+    <!-- NAVBAR -->
     <header class="site-nav" id="site-nav">
         <nav aria-label="Main navigation">
 
-            <a href="#home" class="logo" aria-label="CareerGenie AI home">
+            <a href="home.html" class="logo" aria-label="CareerGenie AI home">
                 <i class="fa-solid fa-robot" aria-hidden="true"></i>
                 CareerGenie AI
             </a>
 
-            <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Open menu"
-                aria-expanded="false" aria-controls="nav-menu">
+            <button type="button" class="nav-toggle" id="nav-toggle"
+                aria-label="Open menu" aria-expanded="false"
+                aria-controls="nav-menu">
                 <span></span><span></span><span></span>
             </button>
 
             <div class="nav-menu" id="nav-menu">
+
                 <ul class="nav-links">
-                    <li><a href="#home" class="nav-link" data-section="home">Home</a></li>
-                    <li><a href="#about" class="nav-link" data-section="about">About Us</a></li>
                     <li>
-                        <button type="button" class="nav-link nav-services-btn" id="services-btn"
-                            aria-haspopup="true" aria-expanded="false" aria-controls="services-panel">
+                        <a href="home.html" class="nav-link">Home</a>
+                    </li>
+
+                    <li>
+                        <a href="About.html" class="nav-link">About Us</a>
+                    </li>
+
+                    <li>
+                        <button type="button"
+                            class="nav-link nav-services-btn"
+                            id="services-btn"
+                            aria-haspopup="true"
+                            aria-expanded="false"
+                            aria-controls="services-panel">
                             Services
-                            <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                            <i class="fa-solid fa-chevron-down"
+                                aria-hidden="true"></i>
                         </button>
                     </li>
-                    <li><a href="#contact" class="nav-link" data-section="contact">Contact Us</a></li>
+
+                    <li>
+                        <a href="contact.html" class="nav-link">
+                            Contact Us
+                        </a>
+                    </li>
                 </ul>
-                <button type="button" class="btn btn-primary nav-cta" data-open-login>Get Started</button>
+
+                <div class="nav-auth">
+                    <a href="Login.html" class="btn btn-outline nav-cta">Login</a>
+                    <a href="signup.html" class="btn btn-primary nav-cta">Sign Up</a>
+                </div>
+
             </div>
         </nav>
 
-        <!-- SERVICES DROPDOWN (opens only when Services is clicked) -->
-        <div class="services-panel" id="services-panel" role="region" aria-label="Services" hidden>
+        <!-- SERVICES DROPDOWN -->
+        <div class="services-panel" id="services-panel"
+            role="region" aria-label="Services" hidden>
+
             <div class="services-grid">
 
-                <a href="Resume.html" class="service-card" data-service="Resume.html">
-                    <span class="service-icon"><i class="fa-solid fa-file-lines" aria-hidden="true"></i></span>
+                <a href="Resume.html" class="service-card">
+                    <span class="service-icon">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </span>
                     <span class="service-body">
                         <strong>Resume Analysis</strong>
                         <small>Upload resumes, get ATS scores and feedback, and spot missing information.</small>
                     </span>
                 </a>
 
-                <a href="Aptitude.html" class="service-card" data-service="Aptitude.html">
-                    <span class="service-icon"><i class="fa-solid fa-brain" aria-hidden="true"></i></span>
+                <a href="Aptitude.html" class="service-card">
+                    <span class="service-icon">
+                        <i class="fa-solid fa-brain"></i>
+                    </span>
                     <span class="service-body">
                         <strong>Aptitude Test</strong>
                         <small>Quantitative aptitude, logical reasoning and verbal ability.</small>
                     </span>
                 </a>
 
-                <a href="Coding.html" class="service-card" data-service="Coding.html">
-                    <span class="service-icon"><i class="fa-solid fa-code" aria-hidden="true"></i></span>
+                <a href="Coding.html" class="service-card">
+                    <span class="service-icon">
+                        <i class="fa-solid fa-code"></i>
+                    </span>
                     <span class="service-body">
                         <strong>Coding Practice</strong>
                         <small>Programming challenges, problem-solving practice and coding assessments.</small>
                     </span>
                 </a>
 
-                <a href="Interview.html" class="service-card" data-service="Interview.html">
-                    <span class="service-icon"><i class="fa-solid fa-microphone" aria-hidden="true"></i></span>
+                <a href="Ai-interview.html" class="service-card">
+                    <span class="service-icon">
+                        <i class="fa-solid fa-microphone"></i>
+                    </span>
                     <span class="service-body">
                         <strong>AI Interview</strong>
                         <small>AI-powered mock interviews, questions and performance feedback.</small>
                     </span>
                 </a>
 
-                <!-- Change this href if your Job Preparation page has another name -->
-                <a href="Job-Preparation.html" class="service-card" data-service="Job-Preparation.html">
-                    <span class="service-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>
+                <a href="Job-Preparation.html" class="service-card">
+                    <span class="service-icon">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </span>
                     <span class="service-body">
                         <strong>Job Preparation</strong>
                         <small>Personalized guidance, job role identification and suggested opportunities.</small>
                     </span>
                 </a>
 
-                <a href="Progress-Dashboard.html" class="service-card" data-service="Progress-Dashboard.html">
-                    <span class="service-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span>
+                <a href="Progress-Dashboard.html" class="service-card">
+                    <span class="service-icon">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </span>
                     <span class="service-body">
                         <strong>Progress Dashboard</strong>
                         <small>Track aptitude, coding, interview and resume progress with graphs.</small>
@@ -125,216 +163,368 @@
 
     <main id="home">
 
-        <!-- ============ HERO ============ -->
+        <!-- HERO -->
         <section class="hero" aria-labelledby="hero-title">
+
             <div class="hero-bg" aria-hidden="true"></div>
 
             <div class="hero-inner">
 
                 <div class="hero-copy reveal">
-                    <span class="badge">AI-POWERED CAREER DEVELOPMENT PLATFORM</span>
 
-                    <h1 id="hero-title">Your Career Journey, <span class="grad">Powered by AI.</span></h1>
+                    <span class="badge">
+                        AI-POWERED CAREER DEVELOPMENT PLATFORM
+                    </span>
+
+                    <h1 id="hero-title">
+                        Your Career Journey,
+                        <span class="grad">Powered by AI.</span>
+                    </h1>
 
                     <p class="lead">
-                        CareerGenie AI is an intelligent career preparation platform designed to help students and
-                        job seekers become industry-ready. From resume analysis to aptitude assessments, coding
-                        practice, and AI-powered mock interviews, everything you need to prepare for your dream job
-                        is available in one place.
+                        CareerGenie AI is an intelligent career preparation
+                        platform designed to help students and job seekers
+                        become industry-ready. From resume analysis to
+                        aptitude assessments, coding practice, and
+                        AI-powered mock interviews, everything you need
+                        to prepare for your dream job is available in one place.
                     </p>
 
                     <ul class="hero-points">
-                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Smart Resume Analysis &amp; ATS Evaluation</li>
-                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Personalized Job Preparation</li>
-                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> AI-Powered Mock Interviews</li>
+                        <li>
+                            <i class="fa-solid fa-circle-check"></i>
+                            Smart Resume Analysis &amp; ATS Evaluation
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-circle-check"></i>
+                            Personalized Job Preparation
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-circle-check"></i>
+                            AI-Powered Mock Interviews
+                        </li>
                     </ul>
 
                     <div class="hero-actions">
-                        <button type="button" class="btn btn-primary" data-open-login>
+
+                        <a href="Login.html" class="btn btn-primary">
                             Get Started
-                            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                            <span class="material-symbols-outlined">
+                                arrow_forward
+                            </span>
+                        </a>
+
+                        <button type="button" class="btn btn-ghost"
+                            id="explore-services">
+                            Explore Services
                         </button>
-                        <button type="button" class="btn btn-ghost" id="explore-services">Explore Services</button>
+
                     </div>
                 </div>
 
                 <div class="hero-visual reveal" aria-hidden="true">
-                    <div class="particles" id="particles"></div>
-                    <div class="orbit orbit-1"></div>
-                    <div class="orbit orbit-2"></div>
 
-                    <div class="ai-face">
-                        <div class="eye"></div>
-                        <div class="eye"></div>
+                    <div class="cg-orbit">
+
+                        <div class="cg-ring cg-ring-outer"></div>
+                        <div class="cg-ring cg-ring-inner"></div>
+
+                        <div class="cg-sphere">
+                            <div class="cg-eye cg-eye-left"></div>
+                            <div class="cg-eye cg-eye-right"></div>
+                        </div>
+
+                        <div class="cg-orbit-cards">
+
+                            <div class="cg-card cg-card-ats">
+                                <svg viewBox="0 0 24 24"><path class="cg-doc" d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M8 13h8M8 17h8M8 9h3" stroke="#0a1e3e" stroke-width="1.6"/></svg>
+                                <div><b>ATS Score</b><span>Resume analyzed</span></div>
+                            </div>
+
+                            <div class="cg-card cg-card-coding">
+                                <svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+                                <div><b>Coding Practice</b><span>Challenge ready</span></div>
+                            </div>
+
+                            <div class="cg-card cg-card-interview">
+                                <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>
+                                <div><b>Mock Interview</b><span>AI is listening</span></div>
+                            </div>
+
+                        </div>
+
+                        <i class="cg-dot"></i><i class="cg-dot"></i><i class="cg-dot"></i><i class="cg-dot"></i><i class="cg-dot"></i>
                     </div>
 
-                    <div class="float-panel fp-1">
-                        <i class="fa-solid fa-file-lines"></i>
-                        <div><b>ATS Score</b><span>Resume analyzed</span></div>
-                    </div>
-                    <div class="float-panel fp-2">
-                        <i class="fa-solid fa-code"></i>
-                        <div><b>Coding Practice</b><span>Challenge ready</span></div>
-                    </div>
-                    <div class="float-panel fp-3">
-                        <i class="fa-solid fa-microphone"></i>
-                        <div><b>Mock Interview</b><span>AI is listening</span></div>
-                    </div>
                 </div>
-
             </div>
         </section>
 
-        <!-- ============ ABOUT ============ -->
+        <!-- ABOUT -->
         <section class="section" id="about" aria-labelledby="about-title">
+
             <div class="container about-grid">
 
                 <div class="about-copy reveal">
+
                     <span class="eyebrow">About Us</span>
-                    <h2 id="about-title">Built to make students <span class="grad">job-ready</span></h2>
+
+                    <h2 id="about-title">
+                        Built to make students
+                        <span class="grad">job-ready</span>
+                    </h2>
+
                     <p>
-                        CareerGenie AI is a personalized job preparation platform designed to help students identify
-                        their strengths, improve their skills, and prepare for technical and non-technical job
-                        opportunities through AI-powered assistance.
+                        CareerGenie AI is a personalized job preparation
+                        platform designed to help students identify
+                        their strengths, improve their skills, and prepare
+                        for technical and non-technical job opportunities
+                        through AI-powered assistance.
                     </p>
+
                 </div>
 
                 <div class="about-cards">
+
                     <article class="glass info-card reveal">
-                        <span class="info-icon"><i class="fa-solid fa-eye" aria-hidden="true"></i></span>
+                        <span class="info-icon">
+                            <i class="fa-solid fa-eye"></i>
+                        </span>
                         <div>
                             <h3>Our Vision</h3>
-                            <p>To make intelligent career guidance and job preparation accessible to students and job seekers.</p>
+                            <p>
+                                To make intelligent career guidance and job
+                                preparation accessible to students and job seekers.
+                            </p>
                         </div>
                     </article>
+
                     <article class="glass info-card reveal">
-                        <span class="info-icon"><i class="fa-solid fa-bullseye" aria-hidden="true"></i></span>
+                        <span class="info-icon">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </span>
                         <div>
                             <h3>Our Mission</h3>
-                            <p>To provide an integrated platform for resume improvement, aptitude preparation, coding practice, and interview readiness.</p>
+                            <p>
+                                To provide an integrated platform for resume
+                                improvement, aptitude preparation, coding
+                                practice, and interview readiness.
+                            </p>
                         </div>
                     </article>
+
                     <article class="glass info-card reveal">
-                        <span class="info-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span>
+                        <span class="info-icon">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </span>
                         <div>
                             <h3>Why CareerGenie AI?</h3>
-                            <p>It brings multiple job preparation activities together in one platform with personalized guidance and progress tracking.</p>
+                            <p>
+                                It brings multiple job preparation activities
+                                together in one platform with personalized
+                                guidance and progress tracking.
+                            </p>
                         </div>
                     </article>
-                </div>
 
+                </div>
             </div>
         </section>
 
-        <!-- ============ HOW IT WORKS ============ -->
-        <section class="section" id="how-it-works" aria-labelledby="how-title">
+        <!-- HOW IT WORKS -->
+        <section class="section" id="how-it-works"
+            aria-labelledby="how-title">
+
             <div class="container">
+
                 <div class="section-head reveal">
                     <span class="eyebrow">How It Works</span>
-                    <h2 id="how-title">Your preparation workflow, <span class="grad">step by step</span></h2>
+                    <h2 id="how-title">
+                        Your preparation workflow,
+                        <span class="grad">step by step</span>
+                    </h2>
                 </div>
 
                 <ol class="steps">
-                    <li class="glass step reveal"><span class="step-num">1</span><p>Create an account or log in.</p></li>
-                    <li class="glass step reveal"><span class="step-num">2</span><p>Upload your resume.</p></li>
-                    <li class="glass step reveal"><span class="step-num">3</span><p>Analyze your skills and career requirements.</p></li>
-                    <li class="glass step reveal"><span class="step-num">4</span><p>Practice aptitude and coding.</p></li>
-                    <li class="glass step reveal"><span class="step-num">5</span><p>Attend AI-powered mock interviews.</p></li>
-                    <li class="glass step reveal"><span class="step-num">6</span><p>Track your progress.</p></li>
+
+                    <li class="glass step reveal">
+                        <span class="step-num">1</span>
+                        <p>Create an account or log in.</p>
+                    </li>
+
+                    <li class="glass step reveal">
+                        <span class="step-num">2</span>
+                        <p>Upload your resume.</p>
+                    </li>
+
+                    <li class="glass step reveal">
+                        <span class="step-num">3</span>
+                        <p>Analyze your skills and career requirements.</p>
+                    </li>
+
+                    <li class="glass step reveal">
+                        <span class="step-num">4</span>
+                        <p>Practice aptitude and coding.</p>
+                    </li>
+
+                    <li class="glass step reveal">
+                        <span class="step-num">5</span>
+                        <p>Attend AI-powered mock interviews.</p>
+                    </li>
+
+                    <li class="glass step reveal">
+                        <span class="step-num">6</span>
+                        <p>Track your progress.</p>
+                    </li>
+
                 </ol>
             </div>
         </section>
 
-        <!-- ============ WHY CHOOSE ============ -->
+        <!-- WHY CHOOSE US -->
         <section class="section" id="why" aria-labelledby="why-title">
+
             <div class="container">
+
                 <div class="section-head reveal">
                     <span class="eyebrow">Why Choose Us</span>
-                    <h2 id="why-title">Why Choose <span class="grad">CareerGenie AI?</span></h2>
+                    <h2 id="why-title">
+                        Why Choose
+                        <span class="grad">CareerGenie AI?</span>
+                    </h2>
                 </div>
 
                 <div class="why-grid">
-                    <div class="glass why-item reveal"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><h3>Integrated career preparation</h3></div>
-                    <div class="glass why-item reveal"><i class="fa-solid fa-file-circle-check" aria-hidden="true"></i><h3>AI-powered resume feedback</h3></div>
-                    <div class="glass why-item reveal"><i class="fa-solid fa-cubes" aria-hidden="true"></i><h3>Multiple preparation modules</h3></div>
-                    <div class="glass why-item reveal"><i class="fa-solid fa-user-gear" aria-hidden="true"></i><h3>Personalized job preparation</h3></div>
-                    <div class="glass why-item reveal"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><h3>Progress tracking</h3></div>
+
+                    <div class="glass why-item reveal">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <h3>Integrated career preparation</h3>
+                    </div>
+
+                    <div class="glass why-item reveal">
+                        <i class="fa-solid fa-file-circle-check"></i>
+                        <h3>AI-powered resume feedback</h3>
+                    </div>
+
+                    <div class="glass why-item reveal">
+                        <i class="fa-solid fa-cubes"></i>
+                        <h3>Multiple preparation modules</h3>
+                    </div>
+
+                    <div class="glass why-item reveal">
+                        <i class="fa-solid fa-user-gear"></i>
+                        <h3>Personalized job preparation</h3>
+                    </div>
+
+                    <div class="glass why-item reveal">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <h3>Progress tracking</h3>
+                    </div>
+
                 </div>
             </div>
         </section>
 
-        <!-- ============ CALL TO ACTION ============ -->
+        <!-- CALL TO ACTION -->
         <section class="section" aria-labelledby="cta-title">
+
             <div class="container">
+
                 <div class="cta glass reveal">
-                    <h2 id="cta-title">Ready to Take the Next Step in Your Career?</h2>
-                    <p>Start preparing smarter with CareerGenie AI and move closer to your career goals.</p>
-                    <button type="button" class="btn btn-primary" data-open-login>
+
+                    <h2 id="cta-title">
+                        Ready to Take the Next Step in Your Career?
+                    </h2>
+
+                    <p>
+                        Start preparing smarter with CareerGenie AI
+                        and move closer to your career goals.
+                    </p>
+
+                    <a href="Login.html" class="btn btn-primary">
                         Get Started
-                        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-                    </button>
+                        <span class="material-symbols-outlined">
+                            arrow_forward
+                        </span>
+                    </a>
+
                 </div>
             </div>
         </section>
 
     </main>
 
-    <!-- ============ FOOTER (also the Contact Us target) ============ -->
+    <!-- FOOTER -->
     <footer class="footer" id="contact">
+
         <div class="container footer-grid">
 
             <div class="footer-brand">
-                <a href="#home" class="logo">
-                    <i class="fa-solid fa-robot" aria-hidden="true"></i> CareerGenie AI
+
+                <a href="home.html" class="logo">
+                    <i class="fa-solid fa-robot"></i>
+                    CareerGenie AI
                 </a>
-                <p>A personalized job preparation platform that brings resume analysis, aptitude practice,
-                    coding practice, AI mock interviews and progress tracking together.</p>
+
+                <p>
+                    A personalized job preparation platform that brings
+                    resume analysis, aptitude practice, coding practice,
+                    AI mock interviews and progress tracking together.
+                </p>
+
             </div>
 
             <nav class="footer-col" aria-label="Footer navigation">
+
                 <h4>Explore</h4>
-                <a href="#home">Home</a>
-                <a href="#about">About Us</a>
+
+                <a href="home.html">Home</a>
+                <a href="About.html">About Us</a>
                 <a href="#" data-footer-services>Services</a>
-                <a href="#contact">Contact Us</a>
+                <a href="contact.html">Contact Us</a>
+
             </nav>
 
             <nav class="footer-col" aria-label="Footer services">
+
                 <h4>Services</h4>
-                <a href="Resume.html" data-service="Resume.html">Resume Analysis</a>
-                <a href="Aptitude.html" data-service="Aptitude.html">Aptitude Test</a>
-                <a href="Coding.html" data-service="Coding.html">Coding Practice</a>
-                <a href="Interview.html" data-service="Interview.html">AI Interview</a>
-                <a href="Job-Preparation.html" data-service="Job-Preparation.html">Job Preparation</a>
-                <a href="Progress-Dashboard.html" data-service="Progress-Dashboard.html">Progress Dashboard</a>
+
+                <a href="Resume.html">Resume Analysis</a>
+                <a href="Aptitude.html">Aptitude Test</a>
+                <a href="Coding.html">Coding Practice</a>
+                <a href="Ai-interview.html">AI Interview</a>
+                <a href="Job-Preparation.html">Job Preparation</a>
+                <a href="Progress-Dashboard.html">Progress Dashboard</a>
+
             </nav>
 
         </div>
+
         <div class="container footer-bottom">
-            <p>&copy; <span id="year">2026</span> CareerGenie AI. All rights reserved.</p>
+
+            <p>
+                &copy; <span id="year">2026</span>
+                CareerGenie AI. All rights reserved.
+            </p>
+
         </div>
     </footer>
 
-    <!-- ============ LOGIN POPUP ============
-         Loads your EXISTING Login.html inside the modal (no duplicate form),
-         so its validation, messages and Flask authentication are unchanged. -->
-    <div class="modal" id="login-modal" role="dialog" aria-modal="true" aria-label="Login" hidden>
-        <div class="modal-backdrop" data-close-login></div>
-        <div class="modal-box">
-            <button type="button" class="modal-close" data-close-login aria-label="Close login">
-                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-            </button>
-            <iframe id="login-frame" title="Login to CareerGenie AI" src="about:blank"></iframe>
-        </div>
-    </div>
-
+    <!-- INTRO ANIMATION -->
     <script>
         document.addEventListener("DOMContentLoaded", () => {
+
             const intro = document.getElementById("cg-intro");
+
             if (!intro) return;
 
             let seen = false;
-            try { seen = localStorage.getItem("careergenie_intro_completed") === "true"; } catch (e) { }
+
+            try {
+                seen = localStorage.getItem(
+                    "careergenie_intro_completed"
+                ) === "true";
+            } catch (e) { }
 
             if (seen) {
                 intro.style.display = "none";
@@ -344,17 +534,63 @@
             intro.style.display = "flex";
 
             setTimeout(() => {
-                try { localStorage.setItem("careergenie_intro_completed", "true"); } catch (e) { }
+
+                try {
+                    localStorage.setItem(
+                        "careergenie_intro_completed",
+                        "true"
+                    );
+                } catch (e) { }
 
                 intro.style.opacity = "0";
                 intro.style.pointerEvents = "none";
 
-                setTimeout(() => { intro.style.display = "none"; }, 600);
+                setTimeout(() => {
+                    intro.style.display = "none";
+                }, 600);
+
             }, 5000);
+
         });
     </script>
 
-    <script src="js/home.js"></script>
-</body>
+    <!-- HOMEPAGE JAVASCRIPT -->
+    <script src="/frontend/js/home.js"></script>
 
+    <!-- REVEAL SAFETY NET: guarantees .reveal content never stays hidden -->
+    <script>
+        (function () {
+            var items = document.querySelectorAll(".reveal");
+            if (!items.length) return;
+
+            var classes = ["visible", "in-view", "show", "active", "revealed", "is-visible"];
+
+            function show(el) {
+                classes.forEach(function (c) { el.classList.add(c); });
+            }
+
+            if ("IntersectionObserver" in window) {
+                var io = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (e) {
+                        if (e.isIntersecting) { show(e.target); io.unobserve(e.target); }
+                    });
+                }, { threshold: 0.1 });
+                items.forEach(function (el) { io.observe(el); });
+            } else {
+                items.forEach(show);
+            }
+
+            // Fallback: if the CSS still hides anything after 1.5s, force it visible
+            setTimeout(function () {
+                items.forEach(function (el) {
+                    if (parseFloat(getComputedStyle(el).opacity) < 0.05) {
+                        el.style.opacity = "1";
+                        el.style.transform = "none";
+                    }
+                });
+            }, 1500);
+        })();
+    </script>
+
+</body>
 </html>

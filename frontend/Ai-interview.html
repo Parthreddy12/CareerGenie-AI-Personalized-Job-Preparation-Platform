@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerGenie AI - AI Interview</title>
+<link rel="stylesheet" href="css/Ai-interview.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">CareerGenie AI</div>
+    <a href="home.html">← Back</a>
+</nav>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>AI Mock Interview</h1>
+        <p>Practice interviews and improve your confidence.</p>
+    </div>
+
+    <div class="interview-box">
+
+        <div class="ai-profile">
+            <div class="ai-icon">🤖</div>
+            <h2>AI Interviewer</h2>
+            <p>Your personal interview assistant</p>
+        </div>
+
+        <p id="progressText">Question 1 of 5</p>
+
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <h3>Interview Question</h3>
+
+        <p class="question" id="question">
+            Tell me about yourself.
+        </p>
+
+        <textarea id="answer"
+        placeholder="Type your answer here..."></textarea>
+
+        <button onclick="submitAnswer()">
+            Submit Answer
+        </button>
+
+        <div class="feedback" id="feedback"></div>
+
+        <button id="nextBtn" onclick="nextQuestion()"
+        style="display:none;">
+            Next Question →
+        </button>
+
+    </div>
+
+</div>
+<div class="footer">
+    © 2026 CareerGenie AI | AI Powered Job Preparation
+</div>
+<script src="js/Ai-interview.js"></script>
+</body>
+</html>

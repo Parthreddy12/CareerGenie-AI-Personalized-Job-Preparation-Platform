@@ -3,11 +3,15 @@
 
 (() => {
     "use strict";
+    const BACKEND_URL = "http://127.0.0.1:5000";
+    const BACKEND_ORIGIN = "http://127.0.0.1:5000";
 
     /* ---------- CONFIG: change these if your routes differ ---------- */
-    const LOGIN_PAGE = "Login.html";            // your existing login page
-    const AUTH_STATUS_URL = "/api/auth/status"; // Flask endpoint, see flask_auth_snippet.py
-    const DEFAULT_AFTER_LOGIN = "Progress-Dashboard.html"; // where "Get Started" lands after login
+    const LOGIN_PAGE = "/Login.html";            // your existing login page
+  //  const AUTH_STATUS_URL = "/api/auth/status"; // Flask endpoint, see flask_auth_snippet.py
+    
+  const AUTH_STATUS_URL = "/api/auth/status";
+  const DEFAULT_AFTER_LOGIN = "/Progress-Dashboard.html"; // where "Get Started" lands after login
 
     const $ = (sel, root = document) => root.querySelector(sel);
     const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -26,8 +30,10 @@
     /* ---------- Real authentication check (Flask session) ---------- */
     async function isAuthenticated() {
         try {
-            const res = await fetch(AUTH_STATUS_URL, {
-                credentials: "same-origin",
+      //      const res = await fetch(`${BACKEND_URL}/api/auth/status`, {
+        
+      const res = await fetch(AUTH_STATUS_URL, {
+        credentials: "include",
                 headers: { Accept: "application/json" },
                 cache: "no-store"
             });
@@ -65,7 +71,7 @@
     }
 
     function closeServices() {
-        if (servicesPanel.hidden) return;
+        if (!servicesPanel || servicesPanel.hidden) return;
         servicesPanel.classList.remove("open");
         servicesBtn.setAttribute("aria-expanded", "false");
         const done = () => { if (!servicesPanel.classList.contains("open")) servicesPanel.hidden = true; };
@@ -82,13 +88,13 @@
         toggleServices();
     });
 
-    $("#explore-services").addEventListener("click", (e) => {
+    $("#explore-services")?.addEventListener("click", (e) => {
         e.stopPropagation();
         window.scrollTo({ top: 0, behavior: "smooth" });
         openServices();
     });
 
-    $("[data-footer-services]").addEventListener("click", (e) => {
+    $("[data-footer-services]")?.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -119,32 +125,55 @@
             setMenu(false);
 
             if (await isAuthenticated()) {
-                window.location.href = target;     // Case 2: already logged in
+                window.location.href = `${BACKEND_URL}/${target.replace(/^\/+/, "")}`;
             } else {
-                openLogin(target);                 // Case 1: login first, then open the service
+                openLogin(target);
             }
         });
     });
 
 
     /* ---------- Login popup (reuses the existing login page) ---------- */
+
     function openLogin(next) {
+        // No popup markup on this page: go to the login page instead
+        if (!modal || !frame) {
+            window.location.href = `Login.html?next=${encodeURIComponent(next || DEFAULT_AFTER_LOGIN)}`;
+            return;
+        }
         lastFocus = document.activeElement;
-        const dest = next || DEFAULT_AFTER_LOGIN;
 
-        try { sessionStorage.setItem("cg_pending_service", dest); } catch (e) { }
+        const rawDest = next || DEFAULT_AFTER_LOGIN;
+        const dest = rawDest.startsWith("/")
+            ? rawDest
+            : `/${rawDest}`;
 
-        // "embed=1" lets Flask send the visitor to the top window after login.
-        frame.src = `${LOGIN_PAGE}?embed=1&next=${encodeURIComponent(dest)}`;
+        try {
+            sessionStorage.setItem("cg_pending_service", dest);
+        } catch (e) { }
+
+        frame.src = `${BACKEND_URL}/Login.html?embed=1&next=${encodeURIComponent(dest)}`;
 
         modal.hidden = false;
-        requestAnimationFrame(() => modal.classList.add("open"));
+        modal.style.display = "grid";
+
+        requestAnimationFrame(() => {
+            modal.classList.add("open");
+
+            const box = $(".modal-box", modal);
+            box.style.opacity = "1";
+            box.style.visibility = "visible";
+            box.style.transform = "none";
+        });
+
         document.body.classList.add("no-scroll");
+
         $(".modal-close", modal).focus();
     }
 
+
     function closeLogin() {
-        if (modal.hidden) return;
+        if (!modal || modal.hidden) return;
         modal.classList.remove("open");
         document.body.classList.remove("no-scroll");
         const done = () => { modal.hidden = true; frame.src = "about:blank"; };
@@ -157,11 +186,16 @@
     $$("[data-open-login]").forEach((btn) => btn.addEventListener("click", async () => {
         closeServices();
         setMenu(false);
+        // if (await isAuthenticated()) {
+        //     window.location.href = DEFAULT_AFTER_LOGIN;
+        // } else {
+        //     openLogin(DEFAULT_AFTER_LOGIN);
+        // }
         if (await isAuthenticated()) {
-            window.location.href = DEFAULT_AFTER_LOGIN;
-        } else {
-            openLogin(DEFAULT_AFTER_LOGIN);
-        }
+    window.location.href = `${BACKEND_URL}${DEFAULT_AFTER_LOGIN}`;
+} else {
+    openLogin(DEFAULT_AFTER_LOGIN);
+}
     }));
 
     $$("[data-close-login]").forEach((el) => el.addEventListener("click", closeLogin));
@@ -175,9 +209,12 @@
 
     // Optional: the login page can tell this page that login worked
     window.addEventListener("message", (e) => {
-        if (e.origin !== window.location.origin) return;
+        if (e.origin !== BACKEND_ORIGIN) return;
+        if (!frame || e.source !== frame.contentWindow) return;
+
         if (e.data && e.data.type === "cg-login-success") {
-            window.location.href = e.data.next || DEFAULT_AFTER_LOGIN;
+            const next = e.data.next || DEFAULT_AFTER_LOGIN;
+            window.location.href = `${BACKEND_URL}${next}`;
         }
     });
 

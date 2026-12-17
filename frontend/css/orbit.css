@@ -1,0 +1,154 @@
+/* =====================================================================
+   CareerGenie AI - homepage orbit animation (right side)
+   Everything is prefixed .cg-orbit so it cannot clash with your styles.
+   The rings and the three cards rotate forever; the cards counter-rotate
+   so their text always stays upright.
+   ===================================================================== */
+
+.cg-orbit {
+    --cg-spin: 36s;                 /* time for one full turn - change to speed up / slow down */
+    position: relative;
+    width: min(100%, 560px);
+    aspect-ratio: 1 / 1;
+    container-type: inline-size;    /* lets every size below scale with the orbit's width */
+    margin-inline: auto;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    isolation: isolate;
+    overflow-x: clip;               /* safety: on very small phones a card can never widen the page */
+}
+
+/* soft blue background glow */
+.cg-orbit::before {
+    content: "";
+    position: absolute;
+    inset: 8%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 119, 255, 0.28), transparent 68%);
+    z-index: -1;
+}
+
+/* ---------- rings ---------- */
+.cg-ring {
+    position: absolute;
+    top: 50%; left: 50%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.cg-ring-outer {
+    width: 66%; height: 66%;
+    border: 1px solid rgba(36, 99, 200, 0.55);
+    animation: cg-spin var(--cg-spin) linear infinite;
+}
+
+.cg-ring-inner {
+    width: 48%; height: 48%;
+    border: 1px dashed rgba(36, 99, 200, 0.55);
+    animation: cg-spin calc(var(--cg-spin) * 0.7) linear infinite reverse;
+}
+
+/* ---------- centre sphere ---------- */
+.cg-sphere {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 40%; aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 30% 22%, #3d96ff 0%, #0a7bff 45%, #0657c9 100%);
+    box-shadow:
+        0 0 6cqw rgba(0, 128, 255, 0.55),
+        0 0 16cqw rgba(0, 100, 255, 0.28),
+        inset -2cqw -3cqw 6cqw rgba(0, 40, 140, 0.35);
+    animation: cg-float 6s ease-in-out infinite;
+}
+
+.cg-eye {
+    position: absolute;
+    top: 38%;
+    width: 27%; height: 30%;
+    border-radius: 50%;
+    background: #fff;
+    animation: cg-blink 5s ease-in-out infinite;
+}
+.cg-eye-left  { left: 21%; }
+.cg-eye-right { right: 21%; }
+
+/* ---------- orbiting cards ---------- */
+.cg-orbit-cards {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 0; height: 0;          /* zero-size pivot at the centre: rotating it never widens the page */
+    animation: cg-spin var(--cg-spin) linear infinite;
+}
+
+.cg-card {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 2cqw;
+    padding: 1.8cqw 2.4cqw;
+    border-radius: 2.8cqw;
+    background: linear-gradient(135deg, rgba(10, 30, 62, 0.92), rgba(6, 18, 40, 0.92));
+    border: 1px solid rgba(24, 160, 200, 0.45);
+    box-shadow: 0 0 3cqw rgba(24, 150, 255, 0.28), inset 0 0 2cqw rgba(24, 150, 255, 0.08);
+    backdrop-filter: blur(6px);
+    white-space: nowrap;
+    /* centre the card on its (left, top) point, then undo the rotation of the parent */
+    transform: translate(-50%, -50%);
+    animation: cg-unspin var(--cg-spin) linear infinite;
+}
+
+.cg-card svg {
+    width: 3.6cqw; height: 3.6cqw;
+    flex: none;
+    fill: none;
+    stroke: #3f86ff;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.cg-card .cg-doc { fill: #3f86ff; stroke: none; }
+
+.cg-card b   { display: block; font-size: max(9px, 2.7cqw); line-height: 1.25; }
+.cg-card span { display: block; font-size: max(8px, 2.1cqw); color: #9fb2d3; margin-top: 0.4cqw; }
+
+/* positions on the ring: offset from the centre, in % of the orbit width (cqw) */
+.cg-card-ats       { left: -27cqw;   top: -18.9cqw; }
+.cg-card-coding    { left: 32.5cqw;  top: 5.7cqw; }
+.cg-card-interview { left: -23.3cqw; top: 23.3cqw; }
+
+/* ---------- sparkles ---------- */
+.cg-dot {
+    position: absolute;
+    width: 0.9cqw; height: 0.9cqw;
+    border-radius: 50%;
+    background: #1cd0ff;
+    box-shadow: 0 0 1.6cqw #1cd0ff;
+    animation: cg-twinkle 3.5s ease-in-out infinite;
+}
+.cg-dot:nth-child(1) { left: 60%; top: 31%; animation-delay: 0s; }
+.cg-dot:nth-child(2) { left: 14%; top: 48%; animation-delay: 0.8s; }
+.cg-dot:nth-child(3) { left: 87%; top: 70%; animation-delay: 1.6s; }
+.cg-dot:nth-child(4) { left: 49%; top: 86%; animation-delay: 2.2s; }
+.cg-dot:nth-child(5) { left: 74%; top: 85%; animation-delay: 1.1s; }
+
+/* ---------- keyframes (all loops are infinite) ---------- */
+@keyframes cg-spin   { to { transform: translate(var(--cg-tx, 0), var(--cg-ty, 0)) rotate(360deg); } }
+@keyframes cg-unspin { to { transform: translate(-50%, -50%) rotate(-360deg); } }
+@keyframes cg-float {
+    0%, 100% { transform: translate(-50%, -50%); }
+    50%      { transform: translate(-50%, calc(-50% - 1.2cqw)); }
+}
+@keyframes cg-blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    96%           { transform: scaleY(0.12); }
+}
+@keyframes cg-twinkle {
+    0%, 100% { opacity: 0.25; transform: scale(0.8); }
+    50%      { opacity: 1;    transform: scale(1.3); }
+}
+
+/* rings are centred with translate(-50%,-50%), so their spin must keep that offset */
+.cg-ring { --cg-tx: -50%; --cg-ty: -50%; }
+.cg-ring-outer, .cg-ring-inner { transform-origin: center; }

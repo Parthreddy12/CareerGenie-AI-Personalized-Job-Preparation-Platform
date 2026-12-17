@@ -1,0 +1,221 @@
+
+/* Shared CareerGenie navigation and footer */
+
+.site-nav {
+    position: relative;
+    width: 100%;
+    z-index: 1000;
+}
+
+.site-nav nav {
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 clamp(16px, 4vw, 80px);
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(15px);
+    border-bottom: 1px solid rgba(37, 99, 235, 0.28);
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.logo i { color: #5b8dff; }
+
+.grad {
+    background: linear-gradient(120deg, #9fd8ff, #5b8dff, #06b6d4);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.nav-menu { display: flex; align-items: center; }
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nav-link {
+    position: relative;
+    padding: 10px 16px;
+    color: #cbd5e1;
+    font-size: 15px;
+    font-weight: 600;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: color .3s ease;
+}
+
+.nav-link:hover,
+.nav-link.active { color: #fff; }
+
+.nav-link::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    left: 16px;
+    right: 16px;
+    height: 2px;
+    background: linear-gradient(90deg, #2563eb, #00eaff);
+    transform: scaleX(0);
+    transition: transform .4s ease;
+}
+
+.nav-link.active::after,
+.nav-link:hover::after { transform: scaleX(1); }
+
+.nav-toggle {
+    display: none;
+    width: 44px;
+    height: 44px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(148,163,184,.3);
+    border-radius: 12px;
+}
+
+.nav-toggle span {
+    width: 20px;
+    height: 2px;
+    background: white;
+    border-radius: 2px;
+}
+
+/* Services dropdown */
+
+.services-panel {
+    position: absolute;
+    top: 86px;
+    left: 50%;
+    z-index: 1100;
+    width: min(1040px, calc(100% - 32px));
+    padding: 20px;
+    background: linear-gradient(145deg, #142036, #080e1a);
+    border: 1px solid rgba(0,217,255,.3);
+    border-radius: 20px;
+    transform: translateX(-50%);
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+}
+
+.services-panel[hidden] { display: none; }
+
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 14px;
+}
+
+.service-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(148,163,184,.2);
+    border-radius: 14px;
+    transition: .3s ease;
+}
+
+.service-card:hover {
+    transform: translateY(-4px);
+    border-color: #06b6d4;
+    background: rgba(37,99,235,.14);
+}
+
+.service-icon {
+    color: #06b6d4;
+    font-size: 22px;
+}
+
+.service-body strong { display: block; }
+.service-body small { color: #a5b4c8; }
+
+/* Footer */
+
+.footer {
+    position: relative;
+    padding-top: 30px;
+    background: rgba(0,0,0,.55);
+    border-top: 1px solid rgba(37,99,235,.28);
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr;
+    gap: 30px;
+    padding-bottom: 24px;
+}
+
+.footer-brand p {
+    max-width: 42ch;
+    margin-top: 12px;
+    color: #a5b4c8;
+    font-size: 14px;
+}
+
+.footer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.footer-col h4 { margin-bottom: 4px; }
+
+.footer-col a {
+    color: #a5b4c8;
+    font-size: 14px;
+}
+
+.footer-col a:hover { color: #00eaff; }
+
+.footer-bottom {
+    padding: 16px 0;
+    border-top: 1px solid rgba(148,163,184,.15);
+    color: #a5b4c8;
+    font-size: 13px;
+}
+
+/* Mobile */
+
+@media(max-width:860px) {
+    .nav-toggle { display: flex; }
+
+    .nav-menu {
+        position: absolute;
+        top: 76px;
+        left: 0;
+        right: 0;
+        display: none;
+        flex-direction: column;
+        padding: 16px;
+        background: rgba(0,0,0,.95);
+    }
+
+    .nav-menu.open { display: flex; }
+    .nav-links { flex-direction: column; align-items: stretch; }
+    .nav-link { width: 100%; text-align: left; }
+
+    .services-panel {
+        top: 76px;
+        max-height: 75vh;
+        overflow-y: auto;
+    }
+
+    .services-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+}

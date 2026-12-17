@@ -53,7 +53,7 @@ body {
 }
 
 .container {
-    padding: 35px;
+    padding: 110px 35px 35px; /* room for the fixed navbar */
 }
 
 h1 {

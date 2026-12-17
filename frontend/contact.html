@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Contact the CareerGenie AI team by email or phone.">
+<title>Contact Us | CareerGenie AI</title>
+<link rel="stylesheet" href="css/contact.css">
+</head>
+<body>
+
+<canvas id="particles" aria-hidden="true"></canvas>
+<div class="glow glow--a" aria-hidden="true"></div>
+<div class="glow glow--b" aria-hidden="true"></div>
+
+<div class="page">
+
+    <!-- Header (STAND-IN: replace with the exact <header>/<nav> markup from home.html) -->
+    <header class="nav">
+        <div class="logo">CareerGenie AI</div>
+        <nav class="nav-links" aria-label="Main navigation">
+            <a href="home.html">Home</a>
+            <a href="About.html">About Us</a>
+            <div class="dropdown">
+                <button class="dropdown__toggle" type="button" aria-expanded="false" aria-haspopup="true">
+                    Services
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <ul class="dropdown__menu">
+                    <!-- EDIT: use the same links as the homepage Services dropdown -->
+                    <li><a href="Resume.html">Resume Analysis</a></li>
+                    <li><a href="Aptitude.html">Aptitude Test</a></li>
+                    <li><a href="Coding.html">Coding Round</a></li>
+                    <li><a href="Ai-interview.html">AI Interview</a></li>
+                </ul>
+            </div>
+            <a href="contact.html" class="active" aria-current="page">Contact Us</a>
+        </nav>
+    </header>
+
+    <main class="main">
+
+        <!-- Left: contact information -->
+        <section class="info" aria-labelledby="connect-title">
+            <a href="home.html" class="back">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                Back to Home
+            </a>
+
+            <h1 id="connect-title">Let's <span class="grad-text">Connect</span></h1>
+            <p class="subtitle">Have questions, suggestions, or need assistance? We're here to help.</p>
+
+            <ul class="info-list">
+                <li class="glass info-card">
+                    <span class="icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                    </span>
+                    <div>
+                        <p class="label">Email support</p>
+                        <!-- EDIT: replace with your real email (also in the button below) -->
+                        <p class="value">support@example.com</p>
+                    </div>
+                </li>
+                <li class="glass info-card">
+                    <span class="icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.500a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>
+                    </span>
+                    <div>
+                        <p class="label">Phone support</p>
+                        <!-- EDIT: replace with your real phone number (also in the button below) -->
+                        <p class="value">+91 00000 00000</p>
+                    </div>
+                </li>
+            </ul>
+
+            <div class="status">
+                <span class="status__dot" aria-hidden="true"></span>
+                Our team is available to help you during working hours.
+            </div>
+
+            <!-- Small robot mascot -->
+            <svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">
+                <defs>
+                    <linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#06b6d4"/>
+                    </linearGradient>
+                </defs>
+                <line x1="60" y1="8" x2="60" y2="20" stroke="url(#mg)" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="60" cy="6" r="4" fill="#06b6d4" class="mascot__bulb"/>
+                <rect x="20" y="20" width="80" height="70" rx="22" fill="#0a1630" stroke="url(#mg)" stroke-width="3"/>
+                <rect x="31" y="34" width="58" height="38" rx="14" fill="#050d20" stroke="#1e40af" stroke-width="1.5"/>
+                <g class="mascot__eyes"><rect x="44" y="44" width="10" height="16" rx="5" fill="#06b6d4"/><rect x="66" y="44" width="10" height="16" rx="5" fill="#06b6d4"/></g>
+                <rect x="40" y="96" width="40" height="18" rx="9" fill="#0a1630" stroke="url(#mg)" stroke-width="2"/>
+            </svg>
+        </section>
+
+        <!-- Right: contact options -->
+        <section class="options" aria-label="Contact options">
+
+            <article class="glass option">
+                <span class="icon icon--lg" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                </span>
+                <h2>Send us an Email</h2>
+                <p>Write to us with your questions or feedback and we'll get back to you by email.</p>
+                <!-- EDIT: change the address after mailto: -->
+                <a class="btn" href="mailto:support@example.com?subject=CareerGenie%20AI%20Support">Email Us</a>
+            </article>
+
+            <article class="glass option">
+                <span class="icon icon--lg" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.500a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>
+                </span>
+                <h2>Call Us</h2>
+                <p>Prefer to talk? Give us a call and we'll help you with your queries directly.</p>
+                <!-- EDIT: change the number after tel: (use country code, no spaces) -->
+                <a class="btn" href="tel:+910000000000">Call Now</a>
+            </article>
+
+        </section>
+    </main>
+
+    <!-- Footer (STAND-IN: replace with the exact <footer> markup from home.html) -->
+    <footer class="footer">
+        <div class="footer__grid">
+            <div class="footer__brand">
+                <div class="logo">CareerGenie AI</div>
+                <p>Personalized job preparation platform that helps students and job seekers get career-ready with AI.</p>
+            </div>
+            <div>
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="home.html">Home</a></li>
+                    <li><a href="About.html">About Us</a></li>
+                    <li><a href="contact.html">Contact Us</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3>Services</h3>
+                <ul>
+                    <li><a href="Resume.html">Resume Analysis</a></li>
+                    <li><a href="Aptitude.html">Aptitude Test</a></li>
+                    <li><a href="Coding.html">Coding Round</a></li>
+                    <li><a href="Ai-interview.html">AI Interview</a></li>
+                </ul>
+            </div>
+        </div>
+        <p class="footer__copy">© 2026 CareerGenie AI | All Rights Reserved</p>
+    </footer>
+</div>
+
+<script src="js/contact.js"></script>
+</body>
+</html>

@@ -51,26 +51,22 @@ DISCLAIMER = (
 def _rating(score):
     if score < 40:
         return "Poor"
-    if score < 55:
+    if score < 60:
         return "Average"
-    if score < 70:
+    if score < 80:
         return "Good"
-    if score < 85:
-        return "Very Good"
     return "Excellent"
 
 
 def _color(score):
     """Colour used by the circular meter (same palette as your existing CSS)."""
     if score < 40:
-        return "#ff5252"   # red   (.bad)
-    if score < 55:
-        return "#ff9f43"   # orange
-    if score < 70:
-        return "#ffd23f"   # yellow (.warning)
-    if score < 85:
-        return "#18c5ff"   # cyan  (your theme colour)
-    return "#36dc91"       # green  (.good)
+        return "#ff5252"   # red    - Poor
+    if score < 60:
+        return "#ffd23f"   # yellow - Average
+    if score < 80:
+        return "#18c5ff"   # cyan   - Good (your theme colour)
+    return "#36dc91"       # green  - Excellent
 
 
 def _scale(value, full_at, max_points):
@@ -398,7 +394,7 @@ def analyze(info):
     }
 
     rating = _rating(total)
-    if total >= 70:
+    if total >= 80:
         evaluation = (f"Your resume is well structured and ATS-friendly ({rating}). "
                       "A few targeted improvements can make it stronger.")
     elif total >= 40:

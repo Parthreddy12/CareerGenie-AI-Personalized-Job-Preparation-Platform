@@ -36,3 +36,29 @@ Thumbs.db
 
 # Uploaded resumes
 uploads/*
+
+# Zip builds and backups
+*.zip
+*.rar
+*.bak
+
+# Test and tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Flask instance data
+instance/
+
+# Node (if you ever add npm)
+node_modules/
+
+# Windows helpers you don't want shared
+Desktop.ini
+*.swp
+
+# Keep the uploads folder in git, but not the resumes inside it
+!backend/uploads/.gitkeep
+

@@ -356,11 +356,14 @@
 
     <script>
 
-
 const resumeFile = document.getElementById("resumeFile");
 const fileName = document.getElementById("fileName");
 const uploadBtn = document.getElementById("uploadBtn");
 const uploadStatus = document.getElementById("uploadStatus");
+
+// Backend address: same host name as this page, port 5000 (Flask)
+const API_BASE = "http://" + (location.hostname || "127.0.0.1") + ":5000";
+const SAVED_KEY = "careergenie_last_resume_result";
 
 // Display selected filename
 resumeFile.addEventListener("change", function () {
@@ -374,12 +377,28 @@ resumeFile.addEventListener("change", function () {
 
 });
 
+// Show the last result again if the page was reloaded (for example by Live Server)
+document.addEventListener("DOMContentLoaded", function () {
+    try {
+        const saved = sessionStorage.getItem(SAVED_KEY);
+        if (!saved) return;
+        const result = JSON.parse(saved);
+        CareerGenieResume.render(result);
+        fileName.textContent = "Last analysed: " + (result.original_filename || "your resume");
+        uploadStatus.className = "ok";
+        uploadStatus.textContent = "Showing your last analysis.";
+    } catch (e) {
+        sessionStorage.removeItem(SAVED_KEY);
+    }
+});
+
 // Upload resume to Flask
 uploadBtn.addEventListener("click", async function () {
 
     const file = resumeFile.files[0];
 
     if (!file) {
+        uploadStatus.className = "error";
         uploadStatus.textContent =
             "Please select a resume first.";
         return;
@@ -397,19 +416,35 @@ uploadBtn.addEventListener("click", async function () {
 
     try {
 
-        const response = await fetch(
-            "http://127.0.0.1:5000/api/upload-resume",
-            {
+        let response;
+        try {
+            response = await fetch(API_BASE + "/api/upload-resume", {
                 method: "POST",
                 body: formData
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.message);
+            });
+        } catch (networkError) {
+            throw new Error(
+                "Cannot reach the backend at " + API_BASE +
+                ". Start it with: cd backend, then python app.py");
         }
+
+        let result;
+        try {
+            result = await response.json();
+        } catch (parseError) {
+            throw new Error("The server sent an unreadable reply (HTTP " + response.status + ").");
+        }
+
+        if (!response.ok || result.status !== "success") {
+            throw new Error(result.message || ("Server error (HTTP " + response.status + ")"));
+        }
+        if (!result.analysis || !result.jobs) {
+            throw new Error("The backend is an old version: it did not return analysis data. " +
+                "Stop it and restart python app.py from the backend folder.");
+        }
+
+        // keep the result so it survives an accidental page reload
+        try { sessionStorage.setItem(SAVED_KEY, JSON.stringify(result)); } catch (e) { }
 
         uploadStatus.textContent =
             result.message;
@@ -424,7 +459,7 @@ uploadBtn.addEventListener("click", async function () {
         CareerGenieResume.clear();
         uploadStatus.className = "error";
         uploadStatus.textContent =
-            "Upload failed: " + (error.message || "Cannot reach the server. Is Flask running?");
+            "Upload failed: " + (error.message || "Unknown error");
 
         console.error(error);
 

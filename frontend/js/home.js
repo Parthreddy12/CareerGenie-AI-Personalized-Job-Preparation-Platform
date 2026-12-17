@@ -3,15 +3,12 @@
 
 (() => {
     "use strict";
-    const BACKEND_URL = "http://127.0.0.1:5000";
-    const BACKEND_ORIGIN = "http://127.0.0.1:5000";
+    // Address of the existing backend (same host name as this page, port 5000)
+    const BACKEND_URL = `http://${window.location.hostname || "127.0.0.1"}:5000`;
 
-    /* ---------- CONFIG: change these if your routes differ ---------- */
-    const LOGIN_PAGE = "/Login.html";            // your existing login page
-  //  const AUTH_STATUS_URL = "/api/auth/status"; // Flask endpoint, see flask_auth_snippet.py
-    
-  const AUTH_STATUS_URL = "/api/auth/status";
-  const DEFAULT_AFTER_LOGIN = "/Progress-Dashboard.html"; // where "Get Started" lands after login
+    const LOGIN_PAGE = "Login.html";                         // the existing login page (shown in the popup)
+    const AUTH_STATUS_URL = `${BACKEND_URL}/api/auth/status`; // tells us if the visitor is logged in
+    const DEFAULT_AFTER_LOGIN = "Progress-Dashboard.html";   // where "Get Started" lands after login
 
     const $ = (sel, root = document) => root.querySelector(sel);
     const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -21,13 +18,9 @@
     const navToggle = $("#nav-toggle");
     const servicesBtn = $("#services-btn");
     const servicesPanel = $("#services-panel");
-    const modal = $("#login-modal");
-    const frame = $("#login-frame");
-
-    let lastFocus = null;
 
 
-    /* ---------- Real authentication check (Flask session) ---------- */
+    /* ---------- Authentication check (is the visitor logged in?) ---------- */
     async function isAuthenticated() {
         try {
       //      const res = await fetch(`${BACKEND_URL}/api/auth/status`, {
@@ -115,7 +108,113 @@
     }));
 
 
-    /* ---------- Service cards: authentication gate ---------- */
+    /* ---------- Login popup (JavaScript only, reuses the existing Login.html) ---------- */
+    let loginOverlay = null;
+    let loginFrame = null;
+    let lastFocus = null;
+
+    function pageUrl(target) {
+        return new URL(target, window.location.href);
+    }
+
+    // Go to one of our own pages (anything else falls back to the default page)
+    function goTo(target) {
+        let url = pageUrl(target || DEFAULT_AFTER_LOGIN);
+        if (url.origin !== window.location.origin) url = pageUrl(DEFAULT_AFTER_LOGIN);
+        window.location.href = url.href;
+    }
+
+    function buildLoginPopup() {
+        if (loginOverlay) return;
+
+        const style = document.createElement("style");
+        style.textContent = `
+            .cg-login-overlay{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;
+                padding:16px;background:rgba(2,6,18,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+                opacity:0;transition:opacity .25s ease}
+            .cg-login-overlay[hidden]{display:none}
+            .cg-login-overlay.open{opacity:1}
+            .cg-login-box{position:relative;width:min(100%,490px);height:420px;max-height:92vh;border-radius:18px;overflow:hidden;
+                border:1px solid rgba(37,99,235,.6);box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 40px rgba(37,99,235,.45);
+                background:radial-gradient(circle at 0% 30%,rgba(37,99,235,.55),transparent 55%),
+                           radial-gradient(circle at 100% 80%,rgba(37,99,235,.45),transparent 55%),#000;
+                transform:translateY(16px) scale(.97);transition:transform .25s ease,height .2s ease}
+            .cg-login-overlay.open .cg-login-box{transform:none}
+            .cg-login-box iframe{width:100%;height:calc(100% - 34px);margin-top:34px;border:0;background:transparent;display:block;color-scheme:light}
+            .cg-login-close{position:absolute;top:6px;right:8px;z-index:2;width:28px;height:28px;border-radius:50%;
+                border:1px solid rgba(255,255,255,.25);background:rgba(2,11,32,.85);color:#fff;font-size:18px;line-height:1;
+                cursor:pointer;transition:background .2s ease,border-color .2s ease}
+            .cg-login-close:hover{background:#2563eb;border-color:#06b6d4}
+            body.cg-no-scroll{overflow:hidden}
+            @media (prefers-reduced-motion:reduce){.cg-login-overlay,.cg-login-box{transition:none}}
+        `;
+        document.head.appendChild(style);
+
+        loginOverlay = document.createElement("div");
+        loginOverlay.className = "cg-login-overlay";
+        loginOverlay.hidden = true;
+        loginOverlay.setAttribute("role", "dialog");
+        loginOverlay.setAttribute("aria-modal", "true");
+        loginOverlay.setAttribute("aria-label", "Login");
+
+        const box = document.createElement("div");
+        box.className = "cg-login-box";
+
+        const close = document.createElement("button");
+        close.type = "button";
+        close.className = "cg-login-close";
+        close.setAttribute("aria-label", "Close login");
+        close.innerHTML = "&times;";
+        close.addEventListener("click", closeLogin);
+
+        loginFrame = document.createElement("iframe");
+        loginFrame.title = "CareerGenie AI Login";
+
+        // Make the popup exactly as tall as the login form (same-origin page, so we can measure it)
+        const fitToForm = () => {
+            try {
+                const card = loginFrame.contentDocument.querySelector(".login");
+                if (!card) return;
+                const wanted = Math.ceil(card.getBoundingClientRect().height) + 40 + 34; // + page padding + close-button strip
+                box.style.height = Math.min(wanted, window.innerHeight * 0.92) + "px";
+            } catch (err) { /* keep the default height */ }
+        };
+        loginFrame.addEventListener("load", fitToForm);
+        window.addEventListener("resize", fitToForm);
+
+        box.append(close, loginFrame);
+        loginOverlay.appendChild(box);
+        loginOverlay.addEventListener("click", (e) => {
+            if (e.target === loginOverlay) closeLogin();
+        });
+        document.body.appendChild(loginOverlay);
+    }
+
+    function openLogin(next) {
+        buildLoginPopup();
+        lastFocus = document.activeElement;
+
+        // Login.html only accepts a "next" path that starts with "/"
+        const dest = pageUrl(next || DEFAULT_AFTER_LOGIN).pathname;
+        loginFrame.src = pageUrl(`${LOGIN_PAGE}?embed=1&next=${encodeURIComponent(dest)}`).href;
+
+        loginOverlay.hidden = false;
+        document.body.classList.add("cg-no-scroll");
+        requestAnimationFrame(() => loginOverlay.classList.add("open"));
+        loginOverlay.querySelector(".cg-login-close").focus();
+    }
+
+    function closeLogin() {
+        if (!loginOverlay || loginOverlay.hidden) return;
+        loginOverlay.classList.remove("open");
+        document.body.classList.remove("cg-no-scroll");
+        const done = () => { loginOverlay.hidden = true; loginFrame.src = "about:blank"; };
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        reduce ? done() : setTimeout(done, 260);
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    /* ---------- Service cards: log in first, then open the chosen page ---------- */
     $$("[data-service]").forEach((link) => {
         link.addEventListener("click", async (e) => {
             e.preventDefault();
@@ -125,80 +224,25 @@
             setMenu(false);
 
             if (await isAuthenticated()) {
-                window.location.href = `${BACKEND_URL}/${target.replace(/^\/+/, "")}`;
+                goTo(target);
             } else {
                 openLogin(target);
             }
         });
     });
 
-
-    /* ---------- Login popup (reuses the existing login page) ---------- */
-
-    function openLogin(next) {
-        // No popup markup on this page: go to the login page instead
-        if (!modal || !frame) {
-            window.location.href = `Login.html?next=${encodeURIComponent(next || DEFAULT_AFTER_LOGIN)}`;
-            return;
-        }
-        lastFocus = document.activeElement;
-
-        const rawDest = next || DEFAULT_AFTER_LOGIN;
-        const dest = rawDest.startsWith("/")
-            ? rawDest
-            : `/${rawDest}`;
-
-        try {
-            sessionStorage.setItem("cg_pending_service", dest);
-        } catch (e) { }
-
-        frame.src = `${BACKEND_URL}/Login.html?embed=1&next=${encodeURIComponent(dest)}`;
-
-        modal.hidden = false;
-        modal.style.display = "grid";
-
-        requestAnimationFrame(() => {
-            modal.classList.add("open");
-
-            const box = $(".modal-box", modal);
-            box.style.opacity = "1";
-            box.style.visibility = "visible";
-            box.style.transform = "none";
-        });
-
-        document.body.classList.add("no-scroll");
-
-        $(".modal-close", modal).focus();
-    }
-
-
-    function closeLogin() {
-        if (!modal || modal.hidden) return;
-        modal.classList.remove("open");
-        document.body.classList.remove("no-scroll");
-        const done = () => { modal.hidden = true; frame.src = "about:blank"; };
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        reduce ? done() : setTimeout(done, 350);
-        if (lastFocus) lastFocus.focus();
-    }
-
-    // "Get Started" buttons: skip the popup if already signed in
-    $$("[data-open-login]").forEach((btn) => btn.addEventListener("click", async () => {
+    /* ---------- "Get Started" / "Login" buttons ---------- */
+    $$("[data-open-login]").forEach((btn) => btn.addEventListener("click", async (e) => {
+        e.preventDefault();
         closeServices();
         setMenu(false);
-        // if (await isAuthenticated()) {
-        //     window.location.href = DEFAULT_AFTER_LOGIN;
-        // } else {
-        //     openLogin(DEFAULT_AFTER_LOGIN);
-        // }
-        if (await isAuthenticated()) {
-    window.location.href = `${BACKEND_URL}${DEFAULT_AFTER_LOGIN}`;
-} else {
-    openLogin(DEFAULT_AFTER_LOGIN);
-}
-    }));
 
-    $$("[data-close-login]").forEach((el) => el.addEventListener("click", closeLogin));
+        if (await isAuthenticated()) {
+            goTo(DEFAULT_AFTER_LOGIN);
+        } else {
+            openLogin(DEFAULT_AFTER_LOGIN);
+        }
+    }));
 
     document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
@@ -207,14 +251,13 @@
         setMenu(false);
     });
 
-    // Optional: the login page can tell this page that login worked
+    // Login.html (inside the popup) tells this page when the login worked
     window.addEventListener("message", (e) => {
-        if (e.origin !== BACKEND_ORIGIN) return;
-        if (!frame || e.source !== frame.contentWindow) return;
+        if (e.origin !== window.location.origin) return;
+        if (!loginFrame || e.source !== loginFrame.contentWindow) return;
 
         if (e.data && e.data.type === "cg-login-success") {
-            const next = e.data.next || DEFAULT_AFTER_LOGIN;
-            window.location.href = `${BACKEND_URL}${next}`;
+            goTo(e.data.next || DEFAULT_AFTER_LOGIN);
         }
     });
 
@@ -290,3 +333,4 @@
     const year = $("#year");
     if (year) year.textContent = new Date().getFullYear();
 })();
+

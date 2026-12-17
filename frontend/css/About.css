@@ -118,3 +118,9 @@ h1 { font-size: clamp(28px, 5.4vh, 50px); line-height: 1.1; letter-spacing: -0.0
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }
+
+/* Shared footer needs room: allow the page to scroll on short or narrow screens */
+@media (max-height: 780px), (max-width: 860px) {
+    html, body { height: auto; overflow: auto; }
+    .page { height: auto; min-height: 100dvh; overflow: visible; }
+}

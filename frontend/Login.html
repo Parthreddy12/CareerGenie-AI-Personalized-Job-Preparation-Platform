@@ -14,9 +14,10 @@
     </script>
 
     <link rel="stylesheet" href="/frontend/css/login.css">
+<link rel="stylesheet" href="css/common.css">
 </head>
 
-<body>
+<body class="cg-auth">
 
     <div class="login-container">
         <div class="login">
@@ -51,8 +52,8 @@
                 message.textContent = "Please enter username and password.";
                 return;
             }
-            const BACKEND_URL = "http://127.0.0.1:5000";
-            const FRONTEND_URL = "http://127.0.0.1:5501";
+            const BACKEND_URL = `http://${window.location.hostname || "127.0.0.1"}:5000`;
+            const FRONTEND_URL = window.location.origin;
             const params = new URLSearchParams(window.location.search);
             const rawNext = params.get("next");
             const next = rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//")
@@ -93,6 +94,7 @@
         document.addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
     </script>
 
+<script src="js/common.js"></script>
 </body>
 
 </html>

@@ -890,3 +890,11 @@ button:focus-visible {
 /* Hero visual: keep the orbit centred and fully inside its column */
 .hero-visual { overflow: visible; }
 .hero-visual .cg-orbit { width: min(100%, 540px); }
+
+/* Bottom section: Login + Sign Up buttons */
+.cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+}

@@ -601,20 +601,3 @@ input[type="file"] {
 
 .upload-box { padding: 25px 15px; }
 
-
-/* ===== PAGE FOOTER (matches the rest of the site) ===== */
-.page-footer {
-    margin-top: 30px;
-    padding: 18px 4px 4px;
-    border-top: 1px solid #173a70;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 24px;
-    justify-content: space-between;
-    align-items: center;
-    color: #6983a8;
-    font-size: 13px;
-}
-.page-footer nav { display: flex; gap: 18px; }
-.page-footer a { color: #91a6c7; text-decoration: none; transition: color 0.3s; }
-.page-footer a:hover { color: #18c5ff; }

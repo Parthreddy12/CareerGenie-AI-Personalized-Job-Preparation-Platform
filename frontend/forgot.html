@@ -1,18 +1,85 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Forgot Password</title>
+
     <link rel="stylesheet" href="/frontend/css/forgot.css">
-<link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/common.css">
+    <script src="/frontend/js/forgot.js"></script>
+    <script src="js/common.js"></script>
+
 </head>
+
 <body class="cg-auth">
+
     <div class="forgot">
-        <input type="email" placeholder="Email Address">
-        <input type="password" placeholder="Password">
-        <a href="Login.html"><button>Submit</button></a>
+
+        <!-- Step 1: Email -->
+        <div id="emailSection">
+            <h2>Forgot Password?</h2>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Registered Email Address"
+            >
+
+            <button type="button" id="sendOtpBtn">
+                Send OTP
+            </button>
+        </div>
+
+        <!-- Step 2: OTP -->
+        <div id="otpSection" style="display:none;">
+
+            <h2>Verify OTP</h2>
+
+            <input
+                type="text"
+                id="otp"
+                placeholder="Enter 6-digit OTP"
+                maxlength="6"
+                inputmode="numeric"
+            >
+
+            <button type="button" id="verifyOtpBtn">
+                Verify OTP
+            </button>
+
+        </div>
+
+        <!-- Step 3: New Password -->
+        <div id="passwordSection" style="display:none;">
+
+            <h2>Reset Password</h2>
+
+            <input
+                type="password"
+                id="newPassword"
+                placeholder="New Password"
+            >
+
+            <input
+                type="password"
+                id="confirmPassword"
+                placeholder="Confirm New Password"
+            >
+
+            <button type="button" id="resetPasswordBtn">
+                Reset Password
+            </button>
+
+        </div>
+
+        <p id="forgotMessage"></p>
+
+        <a href="Login.html">Back to Login</a>
+
     </div>
-<script src="js/common.js"></script>
 </body>
 </html>

@@ -1,47 +1,18 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>CareerGenie AI - Aptitude Test</title>
-
-    <!-- CSS Files -->
-    <link rel="stylesheet" href="css/common.css">
-    <link rel="stylesheet" href="/frontend/css/Aptitude.css">
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerGenie AI - Aptitude Test</title>
+<link rel="stylesheet" href="/frontend/css/aptitude.css">
 </head>
 
 <body>
-    <script>
-function loadTest(type) {
-    const script = document.createElement("script");
 
-    script.src = "js/" + type + ".js";
-
-    script.onload = function () {
-        startTest();
-    };
-
-    script.onerror = function () {
-        alert("Unable to load " + type + " test!");
-    };
-
-    document.body.appendChild(script);
-}
-</script>
 <header>
-    <div class="logo">
-        CareerGenie <span>AI</span>
-    </div>
+    <div class="logo"> CareerGenie <span>AI</span></div>
+    <a href="home.html">Back to Home</a>
 </header>
-
-
-<!-- =================================
-     HOME / CATEGORY SECTION
-================================= -->
 
 <div class="container" id="homeSection">
 
@@ -51,130 +22,62 @@ function loadTest(type) {
         Practice smarter and improve your placement preparation.
     </p>
 
-
-    <!-- CATEGORY CARDS -->
-
     <div class="cards">
 
-        <!-- Quantitative Aptitude -->
-
-        <div class="card"
-             onclick="startTest('Quantitative Aptitude')">
-
+        <div class="card">
             <div class="icon">🔢</div>
-
             <h3>Quantitative Aptitude</h3>
-
-            <p>
-                Practice Mathematics, Numbers,
-                Percentages and Problem Solving.
-            </p>
-
-           <button type="button" onclick="loadTest('Quantitative')">
-    Start Test →
-</button>
-
+            <p>Practice Mathematics, Numbers and Percentages.</p>
         </div>
 
-
-        <!-- Logical Reasoning -->
-
-        <div class="card"
-             onclick="startTest('Logical Reasoning')">
-
+        <div class="card">
             <div class="icon">🧩</div>
-
             <h3>Logical Reasoning</h3>
-
-            <p>
-                Improve logical thinking,
-                Analytical Skills and Reasoning.
-            </p>
-
-            <button type="button" onclick="loadTest('Logical')">
-    Start Test →
-</button>
+            <p>Improve logical thinking and problem solving.</p>
         </div>
 
-
-        <!-- Verbal Ability -->
-
-        <div class="card"
-             onclick="startTest('Verbal Ability')">
-
+        <div class="card">
             <div class="icon">📖</div>
-
             <h3>Verbal Ability</h3>
-
-            <p>
-                Improve English Grammar,
-                Vocabulary and Communication Skills.
-            </p>
-
-           <button type="button" onclick="loadTest('Verbal')">
-    Start Test →
-</button>
+            <p>Improve English Grammar and Vocabulary.</p>
         </div>
 
     </div>
 
+    <p style="margin-bottom:20px">
+        📝 10 Questions &nbsp; | &nbsp;
+        ⏱️ 10 Minutes &nbsp; | &nbsp;
+        🎯 1 Mark Each
+    </p>
 
-    <!-- TEST INFORMATION -->
-
-   
+    <button onclick="startTest()">Start Test →</button>
 
 </div>
 
+
+<!-- Test Section -->
 
 <div class="container" id="testSection">
 
     <div class="test-header">
-
         <h2>Aptitude Challenge</h2>
-
-        <div id="timer">
-            10:00
-        </div>
-
+        <div id="timer">10:00</div>
     </div>
-
-
-    <!-- QUESTION NUMBER AND CATEGORY -->
 
     <p id="questionNumber"></p>
 
-
-    <!-- QUESTION -->
-
     <h3 id="question"></h3>
-
-
-    <!-- OPTIONS -->
 
     <div id="options"></div>
 
-
-    <!-- NAVIGATION BUTTONS -->
-
     <div class="navigation">
 
-        <button
-            type="button"
-            onclick="previousQuestion()"
-            id="prevBtn">
-
+        <button onclick="previousQuestion()" id="prevBtn">
             Previous
-
         </button>
 
-
-        <button
-            type="button"
-            onclick="nextQuestion()"
-            id="nextBtn">
-
+        <button onclick="nextQuestion()" id="nextBtn">
             Next
-
         </button>
 
     </div>
@@ -182,55 +85,23 @@ function loadTest(type) {
 </div>
 
 
-
-<!-- =================================
-     RESULT SECTION
-================================= -->
+<!-- Result Section -->
 
 <div class="container" id="resultSection">
 
     <h2>Your Test Result</h2>
 
-
-    <!-- SCORE -->
-
     <div id="score"></div>
-
-
-    <!-- RESULT MESSAGE -->
 
     <p id="resultMessage"></p>
 
-
     <br>
 
+    <button onclick="restartTest()">Try Again</button>
 
-    <!-- RESTART TEST -->
-
-    <button
-        type="button"
-        onclick="restartTest()">
-
-        Try Again
-
-    </button>
-
-
-    <!-- BACK TO CATEGORY -->
-  <a href="Aptitude.html" class="back-link">
-    <button type="button"
-        
-        onclick="backToHome()" href='Aptitude.html'>
-
-        Back to Categories
-
-    </button>
-    </a>
 </div>
 
 
-<script src="js/common.js"></script>
-
-
+<script src="/frontend/js/aptitude.js"></script>
 </body>
 </html>

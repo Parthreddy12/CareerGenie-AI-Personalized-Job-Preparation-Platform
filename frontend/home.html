@@ -10,7 +10,6 @@
     <link rel="stylesheet" href="/frontend/css/assistant-logo.css">
     <link rel="stylesheet" href="/frontend/css/intro.css">
     <link rel="stylesheet" href="/frontend/css/orbit.css">
-    <link rel="stylesheet" href="css/common.css">
 
     <script>
         try {
@@ -29,7 +28,7 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 
-<body data-no-back>
+<body>
 
     <!-- INTRO -->
     <div id="cg-intro" aria-hidden="true">
@@ -84,6 +83,11 @@
                     </li>
                 </ul>
 
+                <div class="nav-auth">
+                    <a href="Login.html" class="btn btn-outline nav-cta">Login</a>
+                    <a href="signup.html" class="btn btn-primary nav-cta">Sign Up</a>
+                </div>
+
             </div>
         </nav>
 
@@ -93,7 +97,7 @@
 
             <div class="services-grid">
 
-                <a href="Resume.html" class="service-card" data-service="Resume.html">
+                <a href="Resume.html" class="service-card">
                     <span class="service-icon">
                         <i class="fa-solid fa-file-lines"></i>
                     </span>
@@ -103,7 +107,7 @@
                     </span>
                 </a>
 
-                <a href="Aptitude.html" class="service-card" data-service="Aptitude.html">
+                <a href="Aptitude.html" class="service-card">
                     <span class="service-icon">
                         <i class="fa-solid fa-brain"></i>
                     </span>
@@ -113,7 +117,7 @@
                     </span>
                 </a>
 
-                <a href="Coding.html" class="service-card" data-service="Coding.html">
+                <a href="Coding.html" class="service-card">
                     <span class="service-icon">
                         <i class="fa-solid fa-code"></i>
                     </span>
@@ -123,7 +127,7 @@
                     </span>
                 </a>
 
-                <a href="Ai-interview.html" class="service-card" data-service="Ai-interview.html">
+                <a href="Ai-interview.html" class="service-card">
                     <span class="service-icon">
                         <i class="fa-solid fa-microphone"></i>
                     </span>
@@ -133,7 +137,7 @@
                     </span>
                 </a>
 
-                <a href="Job-Preparation.html" class="service-card" data-service="Job-Preparation.html">
+                <a href="Job-Preparation.html" class="service-card">
                     <span class="service-icon">
                         <i class="fa-solid fa-briefcase"></i>
                     </span>
@@ -143,7 +147,7 @@
                     </span>
                 </a>
 
-                <a href="Progress-Dashboard.html" class="service-card" data-service="Progress-Dashboard.html">
+                <a href="Progress-Dashboard.html" class="service-card">
                     <span class="service-icon">
                         <i class="fa-solid fa-chart-line"></i>
                     </span>
@@ -203,7 +207,7 @@
 
                     <div class="hero-actions">
 
-                        <a href="Login.html" class="btn btn-primary" data-open-login>
+                        <a href="Login.html" class="btn btn-primary">
                             Get Started
                             <span class="material-symbols-outlined">
                                 arrow_forward
@@ -437,16 +441,74 @@
                         and move closer to your career goals.
                     </p>
 
-                    <div class="cta-actions">
-                        <a href="Login.html" class="btn btn-primary" data-open-login>Login</a>
-                        <a href="signup.html" class="btn btn-outline">Sign Up</a>
-                    </div>
+                    <a href="Login.html" class="btn btn-primary">
+                        Get Started
+                        <span class="material-symbols-outlined">
+                            arrow_forward
+                        </span>
+                    </a>
 
                 </div>
             </div>
         </section>
 
     </main>
+
+    <!-- FOOTER -->
+    <footer class="footer" id="contact">
+
+        <div class="container footer-grid">
+
+            <div class="footer-brand">
+
+                <a href="home.html" class="logo">
+                    <i class="fa-solid fa-robot"></i>
+                    CareerGenie AI
+                </a>
+
+                <p>
+                    A personalized job preparation platform that brings
+                    resume analysis, aptitude practice, coding practice,
+                    AI mock interviews and progress tracking together.
+                </p>
+
+            </div>
+
+            <nav class="footer-col" aria-label="Footer navigation">
+
+                <h4>Explore</h4>
+
+                <a href="home.html">Home</a>
+                <a href="About.html">About Us</a>
+                <a href="#" data-footer-services>Services</a>
+                <a href="contact.html">Contact Us</a>
+
+            </nav>
+
+            <nav class="footer-col" aria-label="Footer services">
+
+                <h4>Services</h4>
+
+                <a href="Resume.html">Resume Analysis</a>
+                <a href="Aptitude.html">Aptitude Test</a>
+                <a href="Coding.html">Coding Practice</a>
+                <a href="Ai-interview.html">AI Interview</a>
+                <a href="Job-Preparation.html">Job Preparation</a>
+                <a href="Progress-Dashboard.html">Progress Dashboard</a>
+
+            </nav>
+
+        </div>
+
+        <div class="container footer-bottom">
+
+            <p>
+                &copy; <span id="year">2026</span>
+                CareerGenie AI. All rights reserved.
+            </p>
+
+        </div>
+    </footer>
 
     <!-- INTRO ANIMATION -->
     <script>
@@ -491,9 +553,6 @@
 
         });
     </script>
-
-    <!-- SHARED FOOTER -->
-    <script src="js/common.js"></script>
 
     <!-- HOMEPAGE JAVASCRIPT -->
     <script src="/frontend/js/home.js"></script>

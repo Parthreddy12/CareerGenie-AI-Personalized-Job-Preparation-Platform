@@ -1,67 +1,256 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CareerGenie AI - AI Interview</title>
-<link rel="stylesheet" href="css/Ai-interview.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Interview | CareerGenie AI</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<link rel="stylesheet" href="css/interview.css">
 </head>
-
 <body>
+<div class="app">
 
-<nav class="navbar">
-    <div class="logo">CareerGenie AI</div>
-    <a href="home.html">← Back</a>
-</nav>
-
-<div class="container">
-
-    <div class="heading">
-        <h1>AI Mock Interview</h1>
-        <p>Practice interviews and improve your confidence.</p>
+  <header class="topbar glass">
+    <a class="brand" href="home.html">
+      <span class="logo"><i class="fa-solid fa-robot" aria-hidden="true"></i></span>
+      <span>CareerGenie <b>AI</b></span>
+    </a>
+    <div class="status">
+      <span class="dot" id="statusDot"></span>
+      <div>
+        <strong id="statusTitle">Ready to begin</strong>
+        <small id="statusRole">Configure your mock interview to start</small>
+      </div>
     </div>
-
-    <div class="interview-box">
-
-        <div class="ai-profile">
-            <div class="ai-icon">🤖</div>
-            <h2>AI Interviewer</h2>
-            <p>Your personal interview assistant</p>
-        </div>
-
-        <p id="progressText">Question 1 of 5</p>
-
-        <div class="progress">
-            <div class="progress-bar" id="progressBar"></div>
-        </div>
-
-        <h3>Interview Question</h3>
-
-        <p class="question" id="question">
-            Tell me about yourself.
-        </p>
-
-        <textarea id="answer"
-        placeholder="Type your answer here..."></textarea>
-
-        <button onclick="submitAnswer()">
-            Submit Answer
-        </button>
-
-        <div class="feedback" id="feedback"></div>
-
-        <button id="nextBtn" onclick="nextQuestion()"
-        style="display:none;">
-            Next Question →
-        </button>
-
+    <div class="top-actions">
+      <div class="timer" id="timer" title="Elapsed time">00:00</div>
+      <button type="button" class="btn danger" id="endBtn" hidden>End interview</button>
+      <div class="user-chip" id="userChip" title="Signed-in user">C</div>
+      <button type="button" class="btn small ghost" id="logoutBtn" title="Log out">
+        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout
+      </button>
     </div>
+  </header>
 
+  <aside class="sidebar glass">
+    <nav aria-label="CareerGenie modules">
+      <a class="active" href="Ai-interview.html"><i class="fa-solid fa-microphone"></i>AI Interview</a>
+      <a href="#" id="navHistory"><i class="fa-solid fa-clock-rotate-left"></i>History</a>
+      <a href="Resume.html"><i class="fa-solid fa-file-lines"></i>Resume Analysis</a>
+      <a href="Aptitude.html"><i class="fa-solid fa-brain"></i>Aptitude Test</a>
+      <a href="Coding.html"><i class="fa-solid fa-code"></i>Coding Practice</a>
+      <a href="Progress-Dashboard.html"><i class="fa-solid fa-chart-line"></i>Dashboard</a>
+      <a href="home.html"><i class="fa-solid fa-house"></i>Home</a>
+      <a href="contact.html"><i class="fa-solid fa-circle-question"></i>Help</a>
+    </nav>
+    <div class="side-card">
+      <span>Interviews completed</span>
+      <strong id="doneCount">0</strong>
+      <small>Practice regularly and track your progress.</small>
+    </div>
+  </aside>
+
+  <main class="center">
+    <!-- SETUP -->
+    <section id="setup" class="glass setup fade-in">
+      <div class="setup-head">
+        <span class="badge-pill"><i class="fa-solid fa-sparkles"></i> AI-Powered Mock Interview</span>
+        <h1>Configure Your Interview</h1>
+        <p class="muted">Genie asks adaptive questions tailored to your role, chosen interview round, experience level, and optional resume — then evaluates each answer and generates a detailed performance report.</p>
+      </div>
+
+      <div id="resumeBox" class="resume-box" hidden>
+        <span><i class="fa-solid fa-rotate-right"></i> You have an unfinished interview: <b id="resumeRole"></b></span>
+        <button type="button" class="btn primary small" id="resumeBtn">Resume</button>
+      </div>
+
+      <div class="resume-card" id="resumeContextCard">
+        <div class="resume-card-info">
+          <div class="rc-icon"><i class="fa-solid fa-file-circle-check"></i></div>
+          <div>
+            <strong id="resumeTitle">Checking saved resume...</strong>
+            <small id="resumeMeta" class="muted">Upload your resume to enable personalized questions.</small>
+          </div>
+        </div>
+        <div class="resume-card-actions">
+          <label class="toggle-wrap" id="useResumeWrap" hidden>
+            <input type="checkbox" id="useResume" checked>
+            <span>Use resume</span>
+          </label>
+          <input type="file" id="quickResumeFile" accept=".pdf,.docx" hidden>
+          <button type="button" class="btn small" id="quickUploadBtn">
+            <i class="fa-solid fa-upload"></i> Upload
+          </button>
+          <a href="Resume.html" class="btn small ghost">Analyzer</a>
+        </div>
+      </div>
+      <div id="resumeRoleHint" class="role-hint" hidden></div>
+
+      <label class="lbl">Job role</label>
+      <div class="chips" id="roleChips"></div>
+      <input id="customRole" class="input" maxlength="80" placeholder="...or type any other role (e.g. DevOps Engineer, Cloud Architect)">
+
+      <label class="lbl">Interview type</label>
+      <div class="chips" id="typeChips">
+        <button type="button" class="chip active" data-v="adaptive">Mixed (Adaptive)</button>
+        <button type="button" class="chip" data-v="technical">Technical</button>
+        <button type="button" class="chip" data-v="hr">HR</button>
+        <button type="button" class="chip" data-v="behavioral">Behavioral</button>
+      </div>
+
+      <label class="lbl">Difficulty / Experience level</label>
+      <div class="chips" id="levelChips">
+        <button type="button" class="chip" data-v="beginner">Fresher (Basic)</button>
+        <button type="button" class="chip active" data-v="junior">Junior (Easy)</button>
+        <button type="button" class="chip" data-v="intermediate">Mid-level (Intermediate)</button>
+        <button type="button" class="chip" data-v="senior">Senior (Advanced)</button>
+      </div>
+
+      <label class="lbl" for="candName">Your name (optional)</label>
+      <input id="candName" class="input" maxlength="40" placeholder="So Genie can greet you personally">
+
+      <div id="supportNote" class="note" hidden></div>
+      <div id="aiConfigNote" class="note" hidden></div>
+      <div id="setupError" class="note err" hidden></div>
+
+      <button type="button" class="btn primary big" id="startBtn">
+        <span class="btn-spinner" id="startSpinner" hidden></span>
+        <span id="startBtnLabel"><i class="fa-solid fa-play"></i> Start Interview</span>
+      </button>
+      <small class="muted">Use Chrome or Edge for voice mode and allow microphone access when prompted. You can always switch to typing your answers.</small>
+    </section>
+
+    <!-- LIVE INTERVIEW -->
+    <section id="stage" class="fade-in" hidden>
+      <div class="video glass" id="avatarBox" data-phase="idle">
+        <div class="bokeh"></div>
+        <div class="ai-badge">
+          <i></i>AI Interviewer
+          <span class="mini-wave"><b></b><b></b><b></b><b></b><b></b></span>
+        </div>
+        <div class="stage-badges">
+          <div class="diff-pill subtle" id="typePill">Mixed</div>
+          <div class="diff-pill subtle" id="resumePill" hidden><i class="fa-solid fa-file-lines"></i> Resume</div>
+          <div class="diff-pill" id="diffPill">Intermediate</div>
+        </div>
+        <svg class="avatar" viewBox="0 0 200 220" aria-hidden="true">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#0e2a6b"/>
+            </linearGradient>
+            <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0b1330"/>
+            </linearGradient>
+          </defs>
+          <path d="M20 220c0-48 36-78 80-78s80 30 80 78z" fill="url(#g2)" stroke="#2563eb" stroke-opacity=".5"/>
+          <circle class="ring r1" cx="100" cy="78" r="66" fill="none" stroke="#22d3ee" stroke-opacity=".35"/>
+          <circle class="ring r2" cx="100" cy="78" r="78" fill="none" stroke="#2563eb" stroke-opacity=".3"/>
+          <circle cx="100" cy="78" r="56" fill="url(#g1)"/>
+          <g class="eyes">
+            <ellipse cx="80" cy="72" rx="7" ry="9" fill="#e0f2fe"/>
+            <ellipse cx="120" cy="72" rx="7" ry="9" fill="#e0f2fe"/>
+          </g>
+          <g class="mouth" fill="#e0f2fe">
+            <rect x="78" y="98" width="6" height="4" rx="3"/>
+            <rect x="88" y="96" width="6" height="8" rx="3"/>
+            <rect x="98" y="94" width="6" height="12" rx="3"/>
+            <rect x="108" y="96" width="6" height="8" rx="3"/>
+            <rect x="118" y="98" width="6" height="4" rx="3"/>
+          </g>
+        </svg>
+        <div class="controls">
+          <button type="button" class="round" id="micToggle" title="Microphone on/off"><i class="fa-solid fa-microphone"></i></button>
+          <button type="button" class="round" id="repeatBtn" title="Repeat question"><i class="fa-solid fa-rotate-right"></i></button>
+          <button type="button" class="round red" id="endBtn2" title="End interview"><i class="fa-solid fa-phone-slash"></i></button>
+        </div>
+      </div>
+
+      <div class="qcard glass" id="qcard">
+        <div class="qhead">
+          <span class="tag"><i class="fa-solid fa-circle"></i> <span id="qTopic">AI Question</span></span>
+          <span id="qCounter" class="muted"></span>
+        </div>
+        <p class="question" id="questionText" aria-live="polite"></p>
+        <canvas id="wave" height="80"></canvas>
+        <div class="transcript" id="transcript" aria-live="polite"></div>
+        <div class="qfoot">
+          <button type="button" class="mic-big" id="micBig" aria-label="Start or stop answering">
+            <i class="fa-solid fa-microphone"></i>
+          </button>
+          <span id="micStatus" class="micstatus">Preparing...</span>
+          <span class="btn-spinner inline" id="evalSpinner" hidden></span>
+        </div>
+        <div id="errBox" class="note err" hidden>
+          <span id="errText"></span>
+          <button type="button" class="btn small" id="retryBtn" hidden>Retry</button>
+        </div>
+        <details class="typebox" id="typeBox">
+          <summary><i class="fa-solid fa-keyboard"></i> Type your answer instead</summary>
+          <textarea id="typeInput" rows="3" maxlength="4000" placeholder="Type your answer here... (Ctrl+Enter to submit)"></textarea>
+          <div class="type-actions">
+            <button type="button" class="btn primary" id="sendText">Send answer</button>
+            <small class="muted">Tip: press Ctrl+Enter to submit quickly.</small>
+          </div>
+        </details>
+        <div class="progress" title="Interview progress">
+          <div id="progBar"></div>
+          <span class="min-mark" id="minMark"></span>
+        </div>
+      </div>
+      <div class="tip glass">
+        <b><i class="fa-solid fa-lightbulb"></i> Tip</b>
+        <span>Be clear and specific, share a brief real example, and explain your reasoning step by step. It is okay to say you are unsure.</span>
+      </div>
+    </section>
+
+    <!-- REPORT -->
+    <section id="report" class="fade-in" hidden></section>
+  </main>
+
+  <aside class="rightcol">
+    <div id="liveCol" hidden>
+      <div class="glass card">
+        <h3>Your overall performance</h3>
+        <div class="perf">
+          <svg viewBox="0 0 120 120" class="ring-svg">
+            <circle cx="60" cy="60" r="52" class="ring-bg"/>
+            <circle cx="60" cy="60" r="52" class="ring-fg" id="ringFg"/>
+          </svg>
+          <div class="ring-num" id="ringNum">--</div>
+          <div class="perf-txt">
+            <b id="perfLabel">Just started</b>
+            <span id="perfSub">Answer a question to see your score.</span>
+          </div>
+        </div>
+        <div class="metrics">
+          <div><small>Technical</small><b id="mTech">--</b></div>
+          <div><small>Communication</small><b id="mComm">--</b></div>
+          <div><small>Problem solving</small><b id="mPs">--</b></div>
+          <div><small>Relevance</small><b id="mRel">--</b></div>
+        </div>
+      </div>
+      <div class="glass card">
+        <h3>Skills analysis</h3>
+        <svg id="radar" viewBox="0 0 300 250"></svg>
+      </div>
+      <div class="glass card">
+        <h3>Live feedback</h3>
+        <ul class="fb" id="feedback">
+          <li class="muted">Feedback on your last answer appears here.</li>
+        </ul>
+      </div>
+    </div>
+    <div id="pastCol" class="glass card">
+      <h3>Previous interviews</h3>
+      <ul class="hist" id="histList">
+        <li class="muted">Loading history...</li>
+      </ul>
+    </div>
+  </aside>
 </div>
-<div class="footer">
-    © 2026 CareerGenie AI | AI Powered Job Preparation
-</div>
-<script src="js/Ai-interview.js"></script>
+
+<script src="js/config.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/interview.js"></script>
 </body>
 </html>

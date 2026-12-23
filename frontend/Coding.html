@@ -4,8 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CareerGenie AI - Coding Practice</title>
-<link rel="stylesheet" href="/frontend/css/coding.css">
-<link rel="stylesheet" href="/frontend/css/assistant-logo.css">
+<link rel="stylesheet" href="css/coding.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 <body>
@@ -15,12 +14,13 @@
             CareerGenie AI
         </div>
     <div>
-        <a href="home.html">Home</a>
-        <a href="Progress-Dashboard.html">Dashboard</a>
+        <a href="/frontend/home.html">Home</a>
+        <a href="/frontend/Aptitude.html">Aptitude</a>
+        <a href="/frontend/Progress-Dashboard.html">Dashboard</a>
     </div>
     <div>
         <button class="close-btn"
-        onclick="location.href='/'">X</button>
+        onclick="location.href='/frontend/home.html'" aria-label="Close">X</button>
     </div>
 </nav>
 
@@ -46,7 +46,11 @@
             <option>Hard</option>
         </select>
 
+        <span id="solvedCount" class="subtitle"></span>
+
     </div>
+
+    <div id="notice" class="note" role="alert"></div>
 
     <div class="main">
 
@@ -54,18 +58,15 @@
 
             <h2>Coding Question</h2>
 
-            <h3 id="questionTitle">Question 1: Even or Odd</h3>
-
-            <p class="question" id="questionText">
-                Write a program to check whether a given number
-                is even or odd.
-                <br><br>
-                Example:
-                <br>
-                Input: 10
-                <br>
-                Output: Even
-            </p>
+            <h3 id="questionTitle">Loading...</h3>
+            <p class="question" id="questionText"></p>
+            <label>Input format</label>
+            <p class="question" id="inputFormat"></p>
+            <label>Example input</label>
+            <pre id="exampleIn"></pre>
+            <label>Example output</label>
+            <pre id="exampleOut"></pre>
+            <details id="hintBox"><summary>Show hint</summary><p id="hint"></p></details>
 
             <button onclick="previousQuestion()">Previous</button>
             <button onclick="nextQuestion()">Next</button>
@@ -76,21 +77,32 @@
 
             <h2>Code Editor</h2>
 
-            <label>Select Language and write your code:</label>
+            <label for="code">Select Language and write your code (read input from stdin):</label>
 
             <textarea id="code" placeholder="Write your code here..."></textarea>
 
-            <button onclick="runCode()">Run Code</button>
-            <button onclick="submitCode()">Submit Answer</button>
+            <details><summary>Custom input for Run Code (blank = example input)</summary>
+                <textarea id="custom" aria-label="Custom input"></textarea>
+            </details>
+
+            <button id="runBtn" onclick="runCode()">Run Code</button>
+            <button id="submitBtn" onclick="submitCode()">Submit Answer</button>
+            <button id="reviewBtn" onclick="reviewCode()">AI Review</button>
+            <button id="resetBtn" onclick="resetCode()">Reset</button>
 
             <h3 style="margin-top:25px;">Output</h3>
 
-            <div class="output" id="output">
+            <div class="output" id="output" aria-live="polite">
                 Your output will appear here...
             </div>
         </div>
     </div>
+
+    <div class="card" id="historyCard">
+        <h2>My Submissions</h2>
+        <div id="history"></div>
+    </div>
 </div>
-<script src="/frontend/js/coding.js"></script>
+<script src="js/coding.js"></script>
 </body>
 </html>

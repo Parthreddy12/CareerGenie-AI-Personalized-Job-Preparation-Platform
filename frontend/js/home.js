@@ -3,15 +3,17 @@
 
 (() => {
     "use strict";
-    const BACKEND_URL = "http://127.0.0.1:5000";
-    const BACKEND_ORIGIN = "http://127.0.0.1:5000";
+    const CFG = window.CG_CONFIG || {
+        apiUrl: (p) => p,
+        frontendBase: "/frontend",
+        safeNext: (t, fb) => t || fb,
+        loginUrl: (next) => `/frontend/Login.html?next=${encodeURIComponent(next)}`
+    };
+    const FRONTEND_ORIGIN = window.location.origin;
 
-    /* ---------- CONFIG: change these if your routes differ ---------- */
-    const LOGIN_PAGE = "/Login.html";            // your existing login page
-  //  const AUTH_STATUS_URL = "/api/auth/status"; // Flask endpoint, see flask_auth_snippet.py
-    
-  const AUTH_STATUS_URL = "/api/auth/status";
-  const DEFAULT_AFTER_LOGIN = "/Progress-Dashboard.html"; // where "Get Started" lands after login
+    /* ---------- CONFIG ---------- */
+    const AUTH_STATUS_URL = CFG.apiUrl("/api/auth/status");
+    const DEFAULT_AFTER_LOGIN = "/frontend/Progress-Dashboard.html";
 
     const $ = (sel, root = document) => root.querySelector(sel);
     const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -47,6 +49,10 @@
         }
     }
 
+
+    async function launchInterview() {
+        window.location.href = "/frontend/Ai-interview.html";
+    }
 
     /* ---------- Mobile menu ---------- */
     function setMenu(open) {
@@ -115,7 +121,7 @@
     }));
 
 
-    /* ---------- Service cards: authentication gate ---------- */
+    /* ---------- Service cards: open directly without authentication ---------- */
     $$("[data-service]").forEach((link) => {
         link.addEventListener("click", async (e) => {
             e.preventDefault();
@@ -124,14 +130,17 @@
             closeServices();
             setMenu(false);
 
-            if (await isAuthenticated()) {
-                window.location.href = `${BACKEND_URL}/${target.replace(/^\/+/, "")}`;
-            } else {
-                openLogin(target);
-            }
+            window.location.href = target;
         });
     });
 
+
+    $$('a[href$="Ai-interview.html"]').forEach((link) => {
+        link.addEventListener("click", () => {
+            closeServices();
+            setMenu(false);
+        });
+    });
 
     /* ---------- Login popup (reuses the existing login page) ---------- */
 
@@ -143,16 +152,13 @@
         }
         lastFocus = document.activeElement;
 
-        const rawDest = next || DEFAULT_AFTER_LOGIN;
-        const dest = rawDest.startsWith("/")
-            ? rawDest
-            : `/${rawDest}`;
+        const dest = CFG.safeNext(next, DEFAULT_AFTER_LOGIN);
 
         try {
             sessionStorage.setItem("cg_pending_service", dest);
         } catch (e) { }
 
-        frame.src = `${BACKEND_URL}/Login.html?embed=1&next=${encodeURIComponent(dest)}`;
+        frame.src = `/frontend/Login.html?embed=1&next=${encodeURIComponent(dest)}`;
 
         modal.hidden = false;
         modal.style.display = "grid";
@@ -192,13 +198,33 @@
         //     openLogin(DEFAULT_AFTER_LOGIN);
         // }
         if (await isAuthenticated()) {
-    window.location.href = `${BACKEND_URL}${DEFAULT_AFTER_LOGIN}`;
+            window.location.href = DEFAULT_AFTER_LOGIN;
 } else {
     openLogin(DEFAULT_AFTER_LOGIN);
 }
     }));
 
     $$("[data-close-login]").forEach((el) => el.addEventListener("click", closeLogin));
+
+    const exitApp = $("#exit-app");
+    exitApp?.addEventListener("click", async () => {
+        if (!confirm("Stop the CareerGenie AI servers?")) return;
+        exitApp.disabled = true;
+        exitApp.textContent = "Stopping Application...";
+        try {
+            const response = await fetch(CFG.apiUrl("/api/application/shutdown"), {
+                method: "POST",
+                credentials: "include",
+                headers: { Accept: "application/json" }
+            });
+            if (!response.ok) throw new Error("Shutdown request failed.");
+            exitApp.textContent = "Application Stopped — Close This Tab";
+        } catch (error) {
+            exitApp.disabled = false;
+            exitApp.textContent = "Exit Application";
+            console.error("Application shutdown failed", error);
+        }
+    });
 
     document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
@@ -209,12 +235,12 @@
 
     // Optional: the login page can tell this page that login worked
     window.addEventListener("message", (e) => {
-        if (e.origin !== BACKEND_ORIGIN) return;
+        if (e.origin !== FRONTEND_ORIGIN) return;
         if (!frame || e.source !== frame.contentWindow) return;
 
         if (e.data && e.data.type === "cg-login-success") {
-            const next = e.data.next || DEFAULT_AFTER_LOGIN;
-            window.location.href = `${BACKEND_URL}${next}`;
+            const next = CFG.safeNext(e.data.next, DEFAULT_AFTER_LOGIN);
+            window.location.href = next;
         }
     });
 

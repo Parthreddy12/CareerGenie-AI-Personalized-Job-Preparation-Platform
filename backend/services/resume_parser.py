@@ -1,16 +1,19 @@
 """
 resume_parser.py
 ----------------
-Step 1 of the pipeline: turn an uploaded PDF/DOCX file into
+Step 1 of the pipeline: turn an uploaded PDF/DOC/DOCX file into
 
-  (a) plain text            -> extract_text()
+  (a) plain text             -> extract_text()
   (b) structured information -> parse_resume()
 
-Only free libraries are used (PyMuPDF / pdfplumber for PDF, python-docx for DOCX).
-No AI API is needed.
+Only free local libraries are used (PyMuPDF / pdfplumber for PDF, python-docx for DOCX,
+and safe binary/conversion fallbacks for legacy .doc).
 """
 
 import re
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 
 
@@ -65,8 +68,80 @@ def _extract_docx(path):
     return "\n".join(lines)
 
 
+def _extract_doc(path):
+    """Extract text from a legacy .doc file.
+
+    Handles:
+      1. Misnamed .docx (ZIP/PK header)
+      2. LibreOffice conversion to .docx when soffice is available
+      3. Safe printable ASCII / UTF-16LE text run extraction from OLE2 binary
+    """
+    with open(path, "rb") as f:
+        raw = f.read()
+
+    if raw.startswith(b"PK\x03\x04"):
+        return _extract_docx(path)
+
+    soffice = shutil.which("soffice") or shutil.which("libreoffice")
+    if soffice:
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                subprocess.run(
+                    [soffice, "--headless", "--convert-to", "docx", "--outdir", tmp, str(path)],
+                    check=True,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=20,
+                )
+                converted = next(Path(tmp).glob("*.docx"), None)
+                if converted:
+                    return _extract_docx(converted)
+        except Exception:
+            pass
+
+    if not raw.startswith(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"):
+        # Might be an RTF saved as .doc
+        if raw.lstrip().startswith(b"{\\rtf"):
+            txt = raw.decode("latin-1", errors="ignore")
+            txt = re.sub(r"\\[a-z]+-?\d*\s?", " ", txt)
+            txt = txt.replace("{", " ").replace("}", " ")
+            return txt
+        raise ResumeReadError("This .doc file is corrupted or not a valid Word document.")
+
+    # Extract readable text runs from OLE2 WordDocument stream (skip metadata noise)
+    noise_re = re.compile(
+        r"(Microsoft|Word\.Document|Times New Roman|Calibri|Arial|Courier New|Cambria|Wingdings|"
+        r"Normal\.dot|Heading \d|Default Paragraph|Table Normal|No List|Hyperlink|Root Entry|"
+        r"SummaryInformation|DocumentSummaryInformation|CompObj|WordDocument|1Table|0Table|"
+        r"MSWordDoc|bjbj|Content_Types|_rels|themeManager|fontTable|http://schemas)",
+        re.I,
+    )
+
+    def _collect(pattern, encoding):
+        out = []
+        for m in pattern.finditer(raw):
+            chunk = m.group().decode(encoding, errors="ignore").strip()
+            if len(chunk) < 4:
+                continue
+            if noise_re.search(chunk):
+                continue
+            alpha = sum(c.isalpha() for c in chunk)
+            if alpha < max(3, int(len(chunk) * 0.45)):
+                continue
+            out.append(chunk)
+        return out
+
+    # Prefer UTF-16LE runs (standard Word Unicode text), fall back to ASCII runs
+    utf16_runs = _collect(re.compile(rb"(?:[\x20-\x7e\r\n\t]\x00){4,}"), "utf-16le")
+    ascii_runs = _collect(re.compile(rb"[\x20-\x7e\r\n\t]{5,}"), "latin-1")
+    candidate = "\n".join(utf16_runs) if len("\n".join(utf16_runs)) >= 80 else "\n".join(ascii_runs)
+    # Normalise Word paragraph breaks (\r -> \n)
+    candidate = candidate.replace("\r\n", "\n").replace("\r", "\n")
+    return candidate
+
+
 def extract_text(path):
-    """Return the text inside a PDF or DOCX file, or raise ResumeReadError."""
+    """Return the text inside a PDF, DOC, or DOCX file, or raise ResumeReadError."""
     ext = Path(path).suffix.lower()
 
     if ext == ".pdf":
@@ -78,15 +153,15 @@ def extract_text(path):
     elif ext == ".docx":
         text = _extract_docx(path)
     elif ext == ".doc":
-        raise ResumeReadError("Old .doc files are not supported. Please save your resume as PDF or DOCX.")
+        text = _extract_doc(path)
     else:
-        raise ResumeReadError("Only PDF and DOCX resumes are supported.")
+        raise ResumeReadError("Only PDF, DOC, and DOCX resumes are supported.")
 
     text = _clean_text(text)
     if len(text) < 40:
         raise ResumeReadError(
-            "No readable text found. The file may be empty or a scanned image. "
-            "Please upload a text-based PDF or DOCX."
+            "No readable text found. The file may be empty, password-protected, or a scanned image. "
+            "Please upload a text-based PDF, DOC, or DOCX."
         )
     return text
 
@@ -228,6 +303,51 @@ def find_skills(text, skills_section=""):
     return normalised
 
 
+SKILL_CATEGORIES = {
+    "programming_languages": {
+        "python", "java", "c", "c++", "c#", "javascript", "typescript", "php", "go",
+        "kotlin", "swift", "r", "dart", "ruby", "rust", "matlab", "bash", "html", "css",
+    },
+    "frameworks_libraries": {
+        "react", "angular", "vue", "node.js", "express", "flask", "django", "fastapi",
+        "bootstrap", "tailwind", "jquery", "next.js", "pandas", "numpy", "matplotlib",
+        "seaborn", "scikit-learn", "tensorflow", "keras", "pytorch", "opencv",
+    },
+    "database_skills": {
+        "sql", "mysql", "postgresql", "mongodb", "sqlite", "oracle", "firebase", "nosql",
+    },
+    "technical_skills": {
+        "rest api", "api", "machine learning", "deep learning", "nlp", "data analysis",
+        "data visualization", "statistics", "excel", "power bi", "tableau", "data cleaning",
+        "eda", "jupyter", "git", "github", "docker", "linux", "aws", "azure", "gcp",
+        "postman", "jira", "figma", "vs code", "oop", "data structures", "algorithms",
+        "agile", "networking", "cybersecurity", "ethical hacking",
+    },
+}
+
+
+def categorize_skills(skills, soft_skills=None):
+    """Group detected skills into the 5 display categories."""
+    grouped = {
+        "programming_languages": [],
+        "frameworks_libraries": [],
+        "database_skills": [],
+        "technical_skills": [],
+        "soft_skills": list(soft_skills or []),
+    }
+    for s in skills:
+        sl = s.lower()
+        placed = False
+        for key in ("programming_languages", "frameworks_libraries", "database_skills", "technical_skills"):
+            if sl in SKILL_CATEGORIES[key]:
+                grouped[key].append(s)
+                placed = True
+                break
+        if not placed:
+            grouped["technical_skills"].append(s)
+    return grouped
+
+
 def _bullets(section_text):
     """Return non-empty lines of a section."""
     return [l.strip(" •-–*\t") for l in section_text.split("\n") if l.strip(" •-–*\t")]
@@ -281,6 +401,7 @@ def parse_resume(text):
         "has_degree": has_degree,
         "skills": skills,
         "soft_skills": soft,
+        "categorized_skills": categorize_skills(skills, soft),
         "experience": experience_lines,
         "projects": project_lines,
         "project_count": project_count,

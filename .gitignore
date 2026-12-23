@@ -1,10 +1,9 @@
-
-# Virtual environment
+# Virtual environments
 .venv/
 venv/
 env/
 
-# Environment variables
+# Environment variables (never commit real API keys or passwords)
 .env
 .env.*
 !.env.example
@@ -13,31 +12,31 @@ env/
 __pycache__/
 *.py[cod]
 
-# VS Code
+# IDE / editor metadata
 .vscode/
-
-# IDE
 .idea/
 
 # Logs
 *.log
 
-# Uploaded resumes
+# Uploaded resumes (keep folder structure, ignore user files)
 backend/uploads/*
 !backend/uploads/.gitkeep
-
-# Database files
-*.db
-*.sqlite3
-
-# Operating system
-.DS_Store
-Thumbs.db
-
-# Uploaded resumes
 uploads/*
 
-# Zip builds and backups
+# Local databases
+*.db
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+
+# Archives and backups
 *.zip
 *.rar
 *.bak
@@ -52,13 +51,5 @@ htmlcov/
 # Flask instance data
 instance/
 
-# Node (if you ever add npm)
+# Node (if added later)
 node_modules/
-
-# Windows helpers you don't want shared
-Desktop.ini
-*.swp
-
-# Keep the uploads folder in git, but not the resumes inside it
-!backend/uploads/.gitkeep
-

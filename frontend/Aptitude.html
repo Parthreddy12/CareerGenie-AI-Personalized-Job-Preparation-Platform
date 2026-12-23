@@ -4,104 +4,102 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CareerGenie AI - Aptitude Test</title>
-<link rel="stylesheet" href="/frontend/css/aptitude.css">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/aptitude.css">
 </head>
-
 <body>
 
 <header>
-    <div class="logo"> CareerGenie <span>AI</span></div>
-    <a href="home.html">Back to Home</a>
+    <a href="home.html" class="logo">CareerGenie <span>AI</span></a>
+    <nav id="nav" aria-label="Main"><a href="home.html">Back to Home</a></nav>
 </header>
 
-<div class="container" id="homeSection">
+<main>
+<div id="alert" class="alert" role="alert" hidden></div>
+<div id="loading" class="loading" role="status"><span class="spinner"></span><span id="loadingText">Loading...</span></div>
 
+<!-- Dashboard -->
+<section class="container" id="homeSection" hidden>
     <h1>Aptitude <span>Test</span></h1>
+    <p class="subtitle">Practice smarter and improve your placement preparation.</p>
 
-    <p class="subtitle">
-        Practice smarter and improve your placement preparation.
-    </p>
+    <h2 class="label">Choose a category</h2>
+    <div class="cards" id="categoryCards"></div>
 
-    <div class="cards">
+    <h2 class="label">Difficulty</h2>
+    <div class="levels" id="levels"></div>
 
-        <div class="card">
-            <div class="icon">🔢</div>
-            <h3>Quantitative Aptitude</h3>
-            <p>Practice Mathematics, Numbers and Percentages.</p>
+    <p class="meta" id="testMeta"></p>
+    <button class="btn" id="startBtn" type="button">Start Test &rarr;</button>
+
+    <div class="panel" id="performance">
+        <h2>Your performance</h2>
+        <p class="muted" id="emptyHistory">No attempts yet. Your results will appear here.</p>
+        <div id="historyBody" hidden>
+            <div class="stats" id="summaryStats"></div>
+            <div class="chart" id="chart" role="img" aria-label="Scores of recent attempts, oldest first"></div>
+            <ul class="history" id="historyList"></ul>
         </div>
-
-        <div class="card">
-            <div class="icon">🧩</div>
-            <h3>Logical Reasoning</h3>
-            <p>Improve logical thinking and problem solving.</p>
-        </div>
-
-        <div class="card">
-            <div class="icon">📖</div>
-            <h3>Verbal Ability</h3>
-            <p>Improve English Grammar and Vocabulary.</p>
-        </div>
-
     </div>
+</section>
 
-    <p style="margin-bottom:20px">
-        📝 10 Questions &nbsp; | &nbsp;
-        ⏱️ 10 Minutes &nbsp; | &nbsp;
-        🎯 1 Mark Each
-    </p>
-
-    <button onclick="startTest()">Start Test →</button>
-
-</div>
-
-
-<!-- Test Section -->
-
-<div class="container" id="testSection">
-
-    <div class="test-header">
-        <h2>Aptitude Challenge</h2>
-        <div id="timer">10:00</div>
+<!-- Test -->
+<section class="container test" id="testSection" hidden>
+    <div class="panel">
+        <div class="test-header">
+            <h2>Aptitude Challenge</h2>
+            <div id="timer" role="timer">00:00</div>
+        </div>
+        <div class="progress"><div id="progressBar"></div></div>
+        <div class="question-box" id="questionBox">
+            <p class="muted" id="questionNumber"></p>
+            <h3 id="question"></h3>
+            <div id="options" role="radiogroup" aria-labelledby="question"></div>
+        </div>
+        <div class="navigation">
+            <button class="btn ghost" id="prevBtn" type="button">Previous</button>
+            <button class="btn ghost" id="markBtn" type="button">Mark for Review</button>
+            <button class="btn" id="nextBtn" type="button">Next</button>
+        </div>
     </div>
+    <aside class="panel">
+        <h2>Questions</h2>
+        <div class="palette" id="palette"></div>
+        <ul class="legend">
+            <li><i class="answered"></i>Answered</li>
+            <li><i></i>Unanswered</li>
+            <li><i class="marked"></i>Marked</li>
+        </ul>
+        <p class="muted small" id="saveState"></p>
+        <button class="btn" id="submitBtn" type="button">Submit Test</button>
+    </aside>
+</section>
 
-    <p id="questionNumber"></p>
+<!-- Result -->
+<section class="container" id="resultSection" hidden>
+    <div class="panel result-top">
+        <h2>Your Test Result</h2>
+        <div class="ring" id="ring"><div><strong id="percent"></strong><span id="score"></span></div></div>
+        <p id="resultMessage"></p>
+        <div class="stats" id="resultStats"></div>
+    </div>
+    <div class="panel"><h2>Category-wise performance</h2><div id="categoryBars"></div></div>
+    <div class="panel"><h2>Suggestions</h2><ul id="suggestions"></ul></div>
+    <div class="panel"><h2>Answers and explanations</h2><div id="review"></div></div>
+    <button class="btn" id="againBtn" type="button">Back to Aptitude Dashboard</button>
+</section>
+</main>
 
-    <h3 id="question"></h3>
-
-    <div id="options"></div>
-
+<dialog id="confirmBox">
+    <h2>Submit your test?</h2>
+    <p id="confirmText"></p>
     <div class="navigation">
-
-        <button onclick="previousQuestion()" id="prevBtn">
-            Previous
-        </button>
-
-        <button onclick="nextQuestion()" id="nextBtn">
-            Next
-        </button>
-
+        <button class="btn ghost" id="cancelBtn" type="button">Keep working</button>
+        <button class="btn" id="confirmBtn" type="button">Submit</button>
     </div>
+</dialog>
 
-</div>
-
-
-<!-- Result Section -->
-
-<div class="container" id="resultSection">
-
-    <h2>Your Test Result</h2>
-
-    <div id="score"></div>
-
-    <p id="resultMessage"></p>
-
-    <br>
-
-    <button onclick="restartTest()">Try Again</button>
-
-</div>
-
-
-<script src="/frontend/js/aptitude.js"></script>
+<script src="js/config.js"></script>
+<script src="js/aptitude.js"></script>
 </body>
 </html>

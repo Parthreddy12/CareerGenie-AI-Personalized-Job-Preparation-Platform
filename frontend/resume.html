@@ -4,442 +4,334 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CareerGenie AI - Resume Analysis</title>
+    <title>CareerGenie AI - AI Resume Analyzer</title>
     <link rel="stylesheet" href="css/resume.css">
-
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 
 <body>
 
     <!-- ================= NAVBAR ================= -->
-
     <header class="navbar">
+        <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+        </button>
 
-        <a href="home.html" style="text-decoration:none">
+        <a href="home.html" class="logo-link">
             <div class="logo">
-                🤖 Career<span>Genie</span> AI
+                <i class="fa-solid fa-robot"></i>
+                Career<span>Genie</span> AI
             </div>
         </a>
 
-
+        <div class="nav-right">
+            <a href="home.html" class="nav-pill"><i class="fa-solid fa-house"></i> Home</a>
+            <a href="Aptitude.html" class="nav-pill"><i class="fa-solid fa-brain"></i> Aptitude</a>
+            <a href="Coding.html" class="nav-pill"><i class="fa-solid fa-code"></i> Coding</a>
+            <a href="Ai-interview.html" class="nav-pill"><i class="fa-solid fa-microphone"></i> Interview</a>
+        </div>
     </header>
-
 
     <div class="layout">
 
         <!-- ================= SIDEBAR ================= -->
-
-        <aside class="sidebar">
+        <aside class="sidebar" id="sidebar">
             <a href="home.html">
                 <div class="menu">
-                    🏠 &nbsp; Home
+                    <i class="fa-solid fa-house"></i> &nbsp; Home
                 </div>
             </a>
 
             <div class="menu active">
-                📄 &nbsp; Resume Analysis
+                <i class="fa-solid fa-file-lines"></i> &nbsp; Resume Analysis
             </div>
 
-            <div class="menu dropdown-menu" onclick="toggleJobPreparation()">
-
+            <div class="menu dropdown-menu" id="jobPrepToggle" role="button" tabindex="0" aria-expanded="false">
                 <span>
-                    💼 &nbsp; Job Preparation
+                    <i class="fa-solid fa-briefcase"></i> &nbsp; Job Preparation
                 </span>
-
-                <span class="arrow" id="jobArrow">▾</span>
-
+                <span class="arrow" id="jobArrow">&#9662;</span>
             </div>
-
-
-            <!-- SUB MENU -->
 
             <div class="submenu" id="jobSubmenu">
-
                 <a href="Aptitude.html">
                     <div class="submenu-item">
-                        🎓 &nbsp; Aptitude Test
+                        <i class="fa-solid fa-brain"></i> &nbsp; Aptitude Test
                     </div>
                 </a>
-
                 <a href="Coding.html">
                     <div class="submenu-item">
-                        💻 &nbsp; Coding Test
+                        <i class="fa-solid fa-code"></i> &nbsp; Coding Practice
                     </div>
                 </a>
-
                 <a href="Ai-interview.html">
                     <div class="submenu-item">
-                        🎤 &nbsp; AI Interview
+                        <i class="fa-solid fa-microphone"></i> &nbsp; AI Interview
                     </div>
                 </a>
-
             </div>
-
 
             <a href="Progress-Dashboard.html">
                 <div class="menu">
-                    📊 &nbsp; Progress Dashboard
+                    <i class="fa-solid fa-chart-line"></i> &nbsp; Progress Dashboard
                 </div>
             </a>
 
-            <div class="menu">
-                ⚙️ &nbsp; Settings
-            </div>
-
+            <a href="contact.html">
+                <div class="menu">
+                    <i class="fa-solid fa-circle-question"></i> &nbsp; Help &amp; Contact
+                </div>
+            </a>
         </aside>
 
-
         <!-- ================= CONTENT ================= -->
-
         <main class="content">
 
-            <!-- HEADER -->
-
-            <section class="analysis-header">
-
-                <div>
-                    <h1>Resume Analysis</h1>
-
-                    <p>
-                        Upload your resume and get instant ATS score,
-                        insights and AI-powered improvement suggestions.
-                    </p>
+            <!-- A. HEADER SECTION -->
+            <section class="analysis-header glass">
+                <div class="header-copy">
+                    <span class="ai-eyebrow">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        AI-Powered Career Diagnostics
+                    </span>
+                    <h1>AI Resume Analyzer</h1>
+                    <p>Upload your resume and discover how ready you are for your dream job.</p>
+                    <div class="header-badges">
+                        <span class="spec-badge"><i class="fa-solid fa-file-pdf"></i> PDF</span>
+                        <span class="spec-badge"><i class="fa-solid fa-file-word"></i> DOC</span>
+                        <span class="spec-badge"><i class="fa-solid fa-file-word"></i> DOCX</span>
+                        <span class="spec-badge"><i class="fa-solid fa-hard-drive"></i> Max 5 MB</span>
+                        <span class="spec-badge spec-badge-ai" id="aiEngineBadge">
+                            <i class="fa-solid fa-sparkles"></i> Gemini AI Ready
+                        </span>
+                    </div>
                 </div>
-
-
+                <div class="header-icon" aria-hidden="true">
+                    <div class="header-orb">
+                        <i class="fa-solid fa-file-circle-check"></i>
+                    </div>
+                </div>
             </section>
 
-
+            <!-- B. UPLOAD + ATS SUMMARY GRID -->
             <div class="main-grid">
 
-                <!-- ================= LEFT ================= -->
-
+                <!-- LEFT: UPLOAD -->
                 <div>
-
-                    <!-- UPLOAD -->
-
-                    <div class="upload-card">
-
-                        <div class="upload-box">
-
+                    <div class="upload-card glass">
+                        <div class="upload-box" id="dropZone">
                             <div class="upload-icon">
-                                ☁️
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
                             </div>
-
                             <h2>Upload Your Resume</h2>
+                            <p>Drag and drop your resume here, or click to browse files</p>
 
-                            <p>
-                                Drag and drop your file here or click to browse
-                            </p>
+                            <input type="file" id="resumeFile" accept=".pdf,.doc,.docx">
 
-                            <label for="resumeFile" class="choose-btn">
-                                ☁ Choose File
-                            </label>
-
-                            <input type="file" id="resumeFile" accept=".pdf,.docx">
-
-                            <button type="button" id="uploadBtn" class="choose-btn">
-                                Upload Resume
-                            </button>
-
-                            <p id="uploadStatus"></p>
-
-
-                            <div class="file-name" id="fileName">
+                            <div class="upload-actions">
+                                <label for="resumeFile" class="btn btn-primary" id="browseBtn">
+                                    <i class="fa-solid fa-folder-open"></i> Browse Files
+                                </label>
+                                <button type="button" id="analyzeBtn" class="btn btn-accent" disabled>
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Resume
+                                </button>
                             </div>
 
-                        </div>
+                            <!-- Selected file info -->
+                            <div class="file-chip" id="selectedFileCard" hidden>
+                                <div class="file-chip-icon" id="fileFormatIcon">
+                                    <i class="fa-solid fa-file-lines"></i>
+                                </div>
+                                <div class="file-chip-meta">
+                                    <strong id="fileNameText">resume.pdf</strong>
+                                    <span id="fileMetaText">0 KB &middot; PDF</span>
+                                </div>
+                                <button type="button" class="btn-icon-remove" id="removeFileBtn" title="Remove file">
+                                    <i class="fa-solid fa-xmark"></i> Remove File
+                                </button>
+                            </div>
 
+                            <!-- Upload progress bar -->
+                            <div class="upload-progress-wrap" id="uploadProgressWrap" hidden>
+                                <div class="upload-progress-label">
+                                    <span id="uploadProgressText">Uploading...</span>
+                                    <span id="uploadProgressPct">0%</span>
+                                </div>
+                                <div class="upload-progress-track">
+                                    <div class="upload-progress-fill" id="uploadProgressFill"></div>
+                                </div>
+                            </div>
+
+                            <!-- Loading / AI Analysis state -->
+                            <div class="ai-loading" id="aiLoadingBox" hidden role="status">
+                                <span class="spinner-lg"></span>
+                                <div>
+                                    <strong>Analyzing your resume with AI...</strong>
+                                    <p id="aiLoadingStage">Extracting text, calculating ATS compatibility, and generating personalized recommendations.</p>
+                                </div>
+                            </div>
+
+                            <!-- Error / status feedback -->
+                            <div id="uploadStatus" class="status-banner" role="alert" hidden></div>
+                        </div>
                     </div>
 
-
-                    <!-- PROCESS -->
-
-                    <div class="process">
-
+                    <!-- Process Steps -->
+                    <div class="process glass">
                         <div class="step">
-
                             <div class="step-number">1</div>
-
                             <h4>Upload Resume</h4>
-
-                            <p>
-                                Submit your resume in PDF or DOCX format.
-                            </p>
-
+                            <p>Submit PDF, DOC, or DOCX (up to 5 MB).</p>
                         </div>
-
-
                         <div class="step">
-
                             <div class="step-number">2</div>
-
-                            <h4>Get ATS Score</h4>
-
-                            <p>
-                                Know how well your resume matches ATS.
-                            </p>
-
+                            <h4>AI Extraction</h4>
+                            <p>Parses contact info, skills, projects, and education.</p>
                         </div>
-
-
                         <div class="step">
-
                             <div class="step-number">3</div>
-
-                            <h4>View Insights</h4>
-
-                            <p>
-                                See strengths, weaknesses and gaps.
-                            </p>
-
+                            <h4>ATS &amp; Role Match</h4>
+                            <p>Scores 6 dimensions and predicts up to 5 job roles.</p>
                         </div>
-
-
                         <div class="step">
-
                             <div class="step-number">4</div>
-
-                            <h4>Get Suggestions</h4>
-
-                            <p>
-                                Improve your resume with AI-powered tips.
-                            </p>
-
+                            <h4>Improve &amp; Export</h4>
+                            <p>Get sentence rewrites and download a PDF report.</p>
                         </div>
-
                     </div>
-
                 </div>
 
-
-                <!-- ================= RIGHT ================= -->
-
+                <!-- RIGHT: ATS SCORE CARD -->
                 <div>
+                    <div class="ats-card glass" id="atsCard">
+                        <div class="card-head-row">
+                            <h3 class="card-title"><i class="fa-solid fa-gauge-high"></i> ATS Score</h3>
+                            <span class="source-pill" id="aiSourcePill" hidden>Gemini AI</span>
+                        </div>
 
-                    <!-- ATS SCORE -->
-
-                    <div class="ats-card">
-
-                        <h3 class="card-title">
-                            📊 Your Analysis Result
-                        </h3>
-
-                        <div class="score-circle">
-
+                        <div class="score-circle" id="scoreCircle">
                             <div class="score-inner">
-
-                                <div class="score">
-                                    --
-                                </div>
-
-                                <div class="score-label">
-                                    ATS Score
-                                </div>
-
+                                <div class="score" id="scoreValue">--</div>
+                                <div class="score-label">out of 100</div>
                             </div>
-
                         </div>
 
-                        <!-- rating + evaluation (filled by js/resume.js) -->
-                        <div class="score-rating" id="scoreRating"></div>
-                        <p class="score-eval" id="scoreEval"></p>
+                        <div class="score-rating" id="scoreRating">Upload a resume</div>
+                        <p class="score-eval" id="scoreEval">Your estimated ATS score, tier rating, and explanation will appear here.</p>
 
-
-                        <div class="score-item">
-                            <span>Resume Format</span>
-                            <b>0%</b>
-                        </div>
-
-                        <div class="progress">
-                            <div style="width:0%"></div>
-                        </div>
-
-
-                        <div class="score-item">
-                            <span>Keywords</span>
-                            <b>0%</b>
-                        </div>
-
-                        <div class="progress">
-                            <div style="width:0%"></div>
-                        </div>
-
-
-                        <div class="score-item">
-                            <span>Skills Match</span>
-                            <b>0%</b>
-                        </div>
-
-                        <div class="progress">
-                            <div style="width:0%"></div>
-                        </div>
-
-
-                        <div class="score-item">
-                            <span>Experience</span>
-                            <b>0%</b>
-                        </div>
-
-                        <div class="progress">
-                            <div style="width:0%"></div>
-                        </div>
-
-
-                        <div class="score-item">
-                            <span>Education</span>
-                            <b>0%</b>
-                        </div>
-
-                        <div class="progress">
-                            <div style="width:0%"></div>
+                        <div class="tier-legend">
+                            <span class="tier tier-exc">80-100 Excellent</span>
+                            <span class="tier tier-good">60-79 Good</span>
+                            <span class="tier tier-mid">40-59 Needs Improvement</span>
+                            <span class="tier tier-poor">0-39 Poor</span>
                         </div>
 
                         <p class="score-note" id="scoreNote">
-                            Estimated ATS compatibility score based on fixed rules.
+                            Estimated ATS compatibility score based on structured resume rules.
                             It is not a score from any specific employer's ATS.
                         </p>
 
+                        <button type="button" class="details-btn" id="viewDetailedBtn" hidden>
+                            View Detailed Analysis <i class="fa-solid fa-arrow-down"></i>
+                        </button>
                     </div>
-
-
-                    <!-- INSIGHTS -->
-
-                    <div class="insights-card" id="insightsCard" style="display:none">
-                        <h3 class="card-title">✨ Strengths &amp; Gaps</h3>
-                        <div id="insightsList"></div>
-                    </div>
-
-
-                    <button class="details-btn" onclick="viewAnalysis()">
-                        View Detailed Analysis →
-                    </button>
-
                 </div>
-
             </div>
 
+            <!-- AI Warning banner (only shown if Gemini falls back to rule-based) -->
+            <div class="ai-warning-banner" id="aiWarningBanner" role="status" hidden></div>
 
-            <!-- ================= DETAILED RESULTS (filled after upload) ================= -->
+            <!-- ================= RESULTS DASHBOARD ================= -->
+            <section id="resultsSection" class="results-section" hidden>
 
-            <section id="detailedResults" class="results-section" style="display:none">
-
-                <div class="insights-card">
-                    <h3 class="card-title">🛠 Resume Corrections</h3>
-                    <div id="correctionsList"></div>
+                <!-- Action Toolbar -->
+                <div class="results-toolbar glass">
+                    <div class="toolbar-info">
+                        <h2><i class="fa-solid fa-chart-pie"></i> Analysis Dashboard</h2>
+                        <span id="analyzedFileMeta">Analyzed resume</span>
+                    </div>
+                    <div class="toolbar-actions">
+                        <button type="button" class="btn btn-primary" id="downloadPdfBtn">
+                            <i class="fa-solid fa-file-arrow-down"></i> Download PDF Report
+                        </button>
+                        <button type="button" class="btn btn-ghost" id="analyzeAnotherBtn">
+                            <i class="fa-solid fa-arrow-rotate-right"></i> Analyze Another Resume
+                        </button>
+                        <button type="button" class="btn btn-danger-outline" id="resetAnalysisBtn">
+                            <i class="fa-solid fa-trash-can"></i> Reset Analysis
+                        </button>
+                    </div>
                 </div>
 
-                <div class="insights-card">
-                    <h3 class="card-title">💼 Recommended Job Roles</h3>
-                    <p class="job-note" id="jobNote"></p>
+                <!-- C. RESUME SCORE BREAKDOWN -->
+                <div class="panel glass" id="breakdownPanel">
+                    <h3 class="section-heading"><i class="fa-solid fa-bars-progress"></i> Resume Score Breakdown</h3>
+                    <div class="breakdown-grid" id="breakdownGrid"></div>
+                </div>
+
+                <!-- B. RESUME OVERVIEW + QUICK STRENGTHS/GAPS -->
+                <div class="two-col-grid">
+                    <div class="panel glass">
+                        <h3 class="section-heading"><i class="fa-solid fa-id-card"></i> Resume Overview</h3>
+                        <p class="section-sub">Only information actually extracted from your uploaded resume is shown below.</p>
+                        <div class="overview-meta" id="overviewMeta"></div>
+                        <div class="overview-lists" id="overviewLists"></div>
+                    </div>
+
+                    <div class="panel glass">
+                        <h3 class="section-heading"><i class="fa-solid fa-scale-balanced"></i> Strengths &amp; Gaps</h3>
+                        <div id="insightsList"></div>
+                    </div>
+                </div>
+
+                <!-- D. SKILLS ANALYSIS -->
+                <div class="panel glass">
+                    <h3 class="section-heading"><i class="fa-solid fa-layer-group"></i> Skills Analysis</h3>
+                    <p class="section-sub">Detected skills separated by category, alongside recommended skills missing for your top predicted role.</p>
+                    <div class="skills-grid" id="skillsGrid"></div>
+                </div>
+
+                <!-- E. JOB ROLE PREDICTION -->
+                <div class="panel glass">
+                    <h3 class="section-heading"><i class="fa-solid fa-briefcase"></i> Job Role Prediction</h3>
+                    <p class="section-sub">Up to 5 suitable career roles matched against your actual resume (career predictions, not live job vacancies).</p>
                     <div class="jobs-grid" id="jobsList"></div>
+                </div>
+
+                <!-- F. RESUME IMPROVEMENTS -->
+                <div class="panel glass">
+                    <h3 class="section-heading"><i class="fa-solid fa-screwdriver-wrench"></i> Resume Improvements</h3>
+                    <p class="section-sub">Specific fixes, sentence rewrites, grammar improvements, and missing ATS keywords.</p>
+                    <div class="improvements-grid" id="improvementsGrid"></div>
+                </div>
+
+                <!-- G. AI RECOMMENDATIONS -->
+                <div class="panel glass">
+                    <h3 class="section-heading"><i class="fa-solid fa-lightbulb"></i> AI Recommendations</h3>
+                    <p class="section-sub">Practical steps to increase ATS compatibility and make your resume stand out to recruiters.</p>
+                    <ul class="rec-list" id="recommendationsList"></ul>
                 </div>
 
             </section>
 
-
+            <!-- FOOTER -->
             <footer class="page-footer">
                 <span>&copy; 2026 CareerGenie AI. All rights reserved.</span>
                 <nav aria-label="Footer">
                     <a href="home.html">Home</a>
                     <a href="About.html">About Us</a>
+                    <a href="Aptitude.html">Aptitude Test</a>
+                    <a href="Coding.html">Coding Practice</a>
+                    <a href="Ai-interview.html">AI Interview</a>
                     <a href="contact.html">Contact Us</a>
                 </nav>
             </footer>
 
         </main>
-
     </div>
 
-
+    <script src="js/config.js"></script>
     <script src="js/resume.js"></script>
-
-    <script>
-
-
-const resumeFile = document.getElementById("resumeFile");
-const fileName = document.getElementById("fileName");
-const uploadBtn = document.getElementById("uploadBtn");
-const uploadStatus = document.getElementById("uploadStatus");
-
-// Display selected filename
-resumeFile.addEventListener("change", function () {
-
-    if (this.files.length > 0) {
-        fileName.textContent =
-            "Selected: " + this.files[0].name;
-
-        uploadStatus.textContent = "";
-    }
-
-});
-
-// Upload resume to Flask
-uploadBtn.addEventListener("click", async function () {
-
-    const file = resumeFile.files[0];
-
-    if (!file) {
-        uploadStatus.textContent =
-            "Please select a resume first.";
-        return;
-    }
-
-    const formData = new FormData();
-
-    formData.append("resume", file);
-
-    uploadBtn.disabled = true;
-    uploadBtn.textContent = "Analysing...";
-    uploadStatus.className = "";
-
-    CareerGenieResume.setLoading(true);
-
-    try {
-
-        const response = await fetch(
-            "http://127.0.0.1:5000/api/upload-resume",
-            {
-                method: "POST",
-                body: formData
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.message);
-        }
-
-        uploadStatus.textContent =
-            result.message;
-        uploadStatus.className = "ok";
-
-        CareerGenieResume.render(result);
-
-        console.log("Upload result:", result);
-
-    } catch (error) {
-
-        CareerGenieResume.clear();
-        uploadStatus.className = "error";
-        uploadStatus.textContent =
-            "Upload failed: " + (error.message || "Cannot reach the server. Is Flask running?");
-
-        console.error(error);
-
-    } finally {
-
-        uploadBtn.disabled = false;
-        uploadBtn.textContent = "Upload Resume";
-
-    }
-
-});
-
-
-    </script>
-
 </body>
 
 </html>

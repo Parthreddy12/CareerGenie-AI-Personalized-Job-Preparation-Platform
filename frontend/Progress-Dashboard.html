@@ -18,11 +18,12 @@
 
     <nav>
         <a href="home.html">Home</a>
+        <a href="Aptitude.html">Aptitude</a>
         <a href="Job-Preparation.html">Preparation</a>
         <a href="Progress-Dashboard.html" class="active">Progress</a>
     </nav>
 
-    <div class="profile">
+    <div class="profile" id="dashProfile">
         <i class="fa-solid fa-user-circle"></i>
         Student
     </div>
@@ -54,22 +55,22 @@
         <div class="card">
             <div class="card-icon"><i class="fa-solid fa-brain"></i></div>
             <h3>Aptitude Tests</h3>
-            <h2>12</h2>
-            <p>Tests Completed</p>
+            <h2 id="dashAptitudeCount">12</h2>
+            <p id="dashAptitudeMeta">Tests Completed</p>
         </div>
 
         <div class="card">
             <div class="card-icon"><i class="fa-solid fa-code"></i></div>
             <h3>Coding Practice</h3>
-            <h2>35</h2>
+            <h2 id="dashCodingCount">35</h2>
             <p>Problems Solved</p>
         </div>
 
         <div class="card">
             <div class="card-icon"><i class="fa-solid fa-microphone"></i></div>
             <h3>AI Interviews</h3>
-            <h2>8</h2>
-            <p>Interviews Practiced</p>
+            <h2 id="dashInterviewCount">8</h2>
+            <p id="dashInterviewMeta">Interviews Practiced</p>
         </div>
 
     </section>
@@ -82,9 +83,9 @@
             <div class="skill">
                 <div class="skill-info">
                     <span>Aptitude Preparation</span>
-                    <span>80%</span>
+                    <span id="dashAptitudePct">80%</span>
                 </div>
-                <div class="progress"><span style="width:80%"></span></div>
+                <div class="progress"><span id="dashAptitudeBar" style="width:80%"></span></div>
             </div>
 
             <div class="skill">
@@ -98,9 +99,9 @@
             <div class="skill">
                 <div class="skill-info">
                     <span>AI Interview</span>
-                    <span>70%</span>
+                    <span id="dashInterviewPct">70%</span>
                 </div>
-                <div class="progress"><span style="width:70%"></span></div>
+                <div class="progress"><span id="dashInterviewBar" style="width:70%"></span></div>
             </div>
 
             <div class="skill">
@@ -161,8 +162,8 @@
         <div class="resume-card">
             <i class="fa-solid fa-chart-simple"></i>
             <h3>ATS Score</h3>
-            <h1>85%</h1>
-            <p>Your resume is ATS friendly.</p>
+            <h1 id="dashAtsScore">85%</h1>
+            <p id="dashAtsMeta">Your resume is ATS friendly.</p>
         </div>
 
         <div class="resume-card">
@@ -197,5 +198,7 @@
     © 2026 CareerGenie AI | Personalized Job Preparation Platform
 </footer>
 
+<script src="/frontend/js/config.js"></script>
+<script src="/frontend/js/progress.js"></script>
 </body>
 </html>

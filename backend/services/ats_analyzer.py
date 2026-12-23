@@ -49,28 +49,24 @@ DISCLAIMER = (
 
 
 def _rating(score):
-    if score < 40:
-        return "Poor"
-    if score < 55:
-        return "Average"
-    if score < 70:
+    if score >= 80:
+        return "Excellent"
+    if score >= 60:
         return "Good"
-    if score < 85:
-        return "Very Good"
-    return "Excellent"
+    if score >= 40:
+        return "Needs Improvement"
+    return "Poor"
 
 
 def _color(score):
-    """Colour used by the circular meter (same palette as your existing CSS)."""
-    if score < 40:
-        return "#ff5252"   # red   (.bad)
-    if score < 55:
-        return "#ff9f43"   # orange
-    if score < 70:
-        return "#ffd23f"   # yellow (.warning)
-    if score < 85:
-        return "#18c5ff"   # cyan  (your theme colour)
-    return "#36dc91"       # green  (.good)
+    """Colour used by the circular meter and progress bars."""
+    if score >= 80:
+        return "#36dc91"   # green
+    if score >= 60:
+        return "#2563eb"   # CareerGenie blue
+    if score >= 40:
+        return "#ffd23f"   # amber
+    return "#ff5252"       # red
 
 
 def _scale(value, full_at, max_points):
@@ -388,25 +384,29 @@ def analyze(info):
         mx = sum(SCORING_RULES[n] for n in names)
         return int(round(got / mx * 100))
 
-    # The 5 bars that already exist on the page.
+    # 6 required breakdown categories for the dashboard
     bars = {
-        "Resume Format": pct("structure", "contact"),
-        "Keywords": pct("keywords", "certifications"),
-        "Skills Match": pct("skills"),
-        "Experience": pct("experience", "projects"),
+        "Skills Relevance": pct("skills"),
         "Education": pct("education"),
+        "Work Experience": pct("experience"),
+        "Projects": pct("projects"),
+        "Resume Formatting": pct("structure", "contact"),
+        "Keywords & ATS Compatibility": pct("keywords", "certifications"),
     }
 
     rating = _rating(total)
-    if total >= 70:
-        evaluation = (f"Your resume is well structured and ATS-friendly ({rating}). "
-                      "A few targeted improvements can make it stronger.")
+    if total >= 80:
+        evaluation = (f"Excellent ATS readiness ({rating}). Your resume is well structured, "
+                      "keyword-rich, and ready for top applications with minor polish.")
+    elif total >= 60:
+        evaluation = (f"Good foundation ({rating}). Targeted keyword, project, and phrasing "
+                      "improvements can push your score into the Excellent tier.")
     elif total >= 40:
-        evaluation = (f"Your resume is {rating.lower()} but has gaps that may cause ATS systems "
-                      "to miss important information. Fix the items below to improve it.")
+        evaluation = (f"Your resume needs improvement ({rating}). Important sections, metrics, "
+                      "or role-specific keywords are missing and may limit ATS ranking.")
     else:
-        evaluation = ("Your resume needs significant work before it will pass most ATS filters. "
-                      "Start with the high-priority corrections below.")
+        evaluation = ("Your resume has critical gaps (Poor) that will likely block ATS parsing. "
+                      "Start with the high-priority improvements below.")
 
     return {
         "score": total,

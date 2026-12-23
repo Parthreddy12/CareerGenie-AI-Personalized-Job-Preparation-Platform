@@ -41,42 +41,46 @@
         </div>
     </div>
 
+    <script src="/frontend/js/config.js"></script>
     <script>
         async function doLogin() {
             const userId = document.getElementById("user_id").value.trim();
             const password = document.getElementById("password").value;
             const message = document.getElementById("loginMessage");
+            const btn = document.getElementById("loginBtn");
 
             if (!userId || !password) {
                 message.textContent = "Please enter username and password.";
                 return;
             }
-            const BACKEND_URL = "http://127.0.0.1:5000";
-            const FRONTEND_URL = "http://127.0.0.1:5501";
+
             const params = new URLSearchParams(window.location.search);
-            const rawNext = params.get("next");
-            const next = rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//")
-                ? rawNext
-                : "Progress-Dashboard.html";
+            const next = window.CG_CONFIG.safeNext(
+                params.get("next"),
+                "/frontend/Progress-Dashboard.html"
+            );
+
+            btn.disabled = true;
+            message.textContent = "Signing in...";
 
             try {
-                // Relative URL: same address as the page, so the session cookie always works
-                const response = await fetch(`${BACKEND_URL}/api/admin/login`, {
+                const response = await fetch(window.CG_CONFIG.apiUrl("/api/admin/login"), {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     credentials: "include",
                     body: JSON.stringify({ user_id: userId, password: password })
                 });
 
-                const data = await response.json();
+                const data = await response.json().catch(() => ({}));
 
                 if (response.ok && data.status === "success") {
                     message.textContent = "Login successful!";
+                    try { localStorage.setItem("userName", data.user_id || userId); } catch (e) { }
                     if (window.parent !== window && params.get("embed") === "1") {
                         window.parent.postMessage({
                             type: "cg-login-success",
                             next: next
-                        }, FRONTEND_URL);
+                        }, window.location.origin);
                     } else {
                         window.location.href = next;
                     }
@@ -86,6 +90,8 @@
             } catch (error) {
                 message.textContent = "Unable to connect to the server.";
                 console.error(error);
+            } finally {
+                btn.disabled = false;
             }
         }
 

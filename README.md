@@ -1,242 +1,111 @@
-# 🤖 CareerGenie AI
-
-### Personalized Job Preparation Platform
+# CareerGenie AI
 
 > **Prepare Smarter. Practice Better. Get Career Ready.**
 
-CareerGenie AI is an AI-powered job preparation platform designed to help students and job seekers prepare for placements through personalized resume analysis, job recommendations, aptitude practice, coding challenges, interview preparation, and AI-powered mock interviews.
+CareerGenie AI is a **single-server, unified AI-powered job preparation platform** combining Resume Analysis, Aptitude Testing, Coding Practice, Adaptive AI Voice & Text Mock Interviews, and a Progress Dashboard under one Flask application.
 
 ---
 
-## 📌 About The Project
+## Unified Architecture
 
-Preparing for a job or campus placement often requires using multiple platforms for resume improvement, aptitude tests, coding practice, and interview preparation.
-
-**CareerGenie AI** brings these activities together into one platform and uses Artificial Intelligence to provide a personalized job preparation experience.
-
-The system analyzes the candidate's resume and helps guide them through different stages of job preparation.
-
----
-
-## ✨ Features
-
-### 📄 Resume Analysis
-- Upload and analyze your resume
-- Evaluate resume quality
-- Identify skills and important information
-- Detect missing or improvable sections
-- Get AI-based suggestions
-
-### 💼 Job Recommendation
-- Recommend suitable job roles
-- Match candidate skills with job requirements
-- Identify skill gaps
-- Help users choose suitable career paths
-
-### 🧠 Aptitude Test
-- Quantitative aptitude
-- Logical reasoning
-- Verbal ability
-- Practice and assessment
-
-### 💻 Coding Practice
-- Placement-oriented coding questions
-- Programming problem solving
-- Coding round preparation
-- Multiple programming languages
-
-### 🎤 Interview Preparation
-- HR interview preparation
-- Technical interview preparation
-- Common interview questions
-- Practice-based preparation
-
-### 🤖 AI Agent Interview
-- AI-powered mock interview
-- AI acts as an interviewer
-- Dynamic interview questions
-- Candidate response evaluation
-- Personalized feedback
-- Interview performance analysis
+- **One Backend & Frontend Server**: `backend/app.py` (Python Flask) running at `http://127.0.0.1:5000`
+- **No separate interview frontend/backend servers** and **no Java Spring Boot service** (the repository is pure Python Flask + HTML/CSS/JS)
+- **One Startup Command**: `start_careergenie.bat`
+- **Integrated Persistence**:
+  - AI Interview sessions, answers, reports, and saved user resume context persist in **SQLite** by default (`backend/careergenie.db`) with zero external database setup required.
+  - Optional **MySQL** support (`INTERVIEW_STORAGE=mysql`) using `sql/schema.sql`.
+  - Coding Practice submissions persist in `backend/coding.db`.
+  - Aptitude Test attempts persist in `backend/aptitude.db` (or MySQL when `INTERVIEW_STORAGE=mysql`).
 
 ---
 
-## 🔄 How CareerGenie AI Works
+## Modules
+
+| Module | Route | Description |
+|--------|-------|-------------|
+| Home | `/frontend/home.html` (or `/`) | Main landing page and Services navigation |
+| Login | `/frontend/Login.html` | Session-based authentication (`ADMIN_USER_ID` / `ADMIN_PASSWORD`) |
+| Resume Analysis | `/frontend/Resume.html` | PDF/DOCX parsing, estimated ATS score, corrections, job role matches, auto-saved for logged-in users |
+| Aptitude Test | `/frontend/Aptitude.html` | Timed tests across 5 categories & 3 difficulties, autosave, server-side scoring, explanations & attempt history |
+| Coding Practice | `/frontend/Coding.html` (or `/coding`) | Multi-language coding challenges, local runner, history, optional Gemini AI review |
+| AI Interview | `/frontend/Ai-interview.html` | Auth-protected adaptive voice & text mock interview (Mixed, Technical, HR, Behavioral), resume-based questions, live radar/feedback, final report, history |
+| Progress Dashboard | `/frontend/Progress-Dashboard.html` | Live authenticated summary of completed interviews, coding problems solved, and resume ATS score |
+
+---
+
+## Quick Start (Windows)
+
+### 1. Set up Python virtual environment & dependencies
+```bat
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+```
+
+### 2. Configure `.env`
+Copy `.env.example` to `.env` in the project root and set:
+- `GEMINI_API_KEY` — required for live AI Interview question generation, answer evaluation, and narrative reports
+- `FLASK_SECRET_KEY` — long random string for secure session cookies
+- `ADMIN_USER_ID` / `ADMIN_PASSWORD` — login credentials
+
+### 3. Start CareerGenie AI
+Double-click or run:
+```bat
+start_careergenie.bat
+```
+
+Open **http://127.0.0.1:5000/frontend/home.html** in your browser (opens automatically when using `start_careergenie.bat`, or visit **http://127.0.0.1:5000/**).
+
+### 4. Stop the server
+Press `Ctrl+C` in the server window, or click **Exit Application** in the website footer.
+
+---
+
+## Running Automated Tests
+
+```bat
+.venv\Scripts\python -m unittest discover -s tests -v
+```
+
+---
+
+## Project Structure
 
 ```text
-                    ┌──────────────────┐
-                    │   CareerGenie AI │
-                    └────────┬─────────┘
-                             │
-                             ▼
-                    ┌──────────────────┐
-                    │  Upload Resume   │
-                    └────────┬─────────┘
-                             │
-                             ▼
-                    ┌──────────────────┐
-                    │ Resume Analysis  │
-                    └────────┬─────────┘
-                             │
-                             ▼
-                    ┌──────────────────┐
-                    │ Job Recommendation│
-                    └────────┬─────────┘
-                             │
-                             ▼
-                 ┌─────────────────────────┐
-                 │    Job Preparation      │
-                 └───────────┬─────────────┘
-                             │
-            ┌────────────────┼────────────────┐
-            ▼                ▼                ▼
-       Aptitude          Coding          Interview
-            │                │                │
-            └────────────────┼────────────────┘
-                             ▼
-                    ┌──────────────────┐
-                    │ AI Agent Mock    │
-                    │    Interview     │
-                    └────────┬─────────┘
-                             │
-                             ▼
-                    ┌──────────────────┐
-                    │ Feedback & Score  │
-                    └──────────────────┘
-
-🛠️ Technologies Used
-Frontend
-HTML5
-CSS3
-JavaScript
-AI / Machine Learning
-Python
-Natural Language Processing (NLP)
-Generative AI
-AI Agents
-Backend
-Backend APIs and server-side technologies
-Database
-Database management system
-Tools
-Visual Studio Code
-Git
-GitHub
-📂 Project Structure
-CareerGenie-AI/
-│
-├── frontend/
-│   ├── index.html
-│   ├── css/
-│   ├── js/
-│   └── assets/
-│
+CareerGenie AI/
 ├── backend/
-│
-├── ai/
-│   ├── resume_analysis/
-│   ├── recommendation/
-│   ├── interview/
-│   └── agent/
-│
-├── database/
-│
-├── README.md
-├── .gitignore
-└── requirements.txt
-⚙️ Installation
-1. Clone the repository
-git clone YOUR_REPOSITORY_URL
-2. Navigate to the project
-cd CareerGenie-AI
-3. Install Python dependencies
-pip install -r requirements.txt
-4. Configure environment variables
+│   ├── app.py                   # Single unified Flask entry point
+│   ├── aptitude.py              # Integrated Aptitude Test blueprint & scoring
+│   ├── aptitude_questions.py    # Server-side aptitude question bank (75 questions)
+│   ├── interview_agent/         # Integrated AI Interview blueprint & services
+│   ├── coding_module/           # Integrated Coding Practice blueprint & runner
+│   ├── routes/resume_routes.py  # Resume upload, analysis & profile persistence
+│   ├── services/                # Resume parser, ATS analyzer, job recommender
+│   ├── uploads/                 # Uploaded resume storage (gitignored)
+│   └── requirements.txt
+├── frontend/
+│   ├── home.html                # Main entry point & Services navigation
+│   ├── Login.html               # Authentication page
+│   ├── Ai-interview.html        # Integrated AI Interview workspace (auth-protected)
+│   ├── Resume.html              # Resume Analysis UI
+│   ├── Aptitude.html            # Aptitude Test UI
+│   ├── Coding.html              # Coding Practice UI
+│   ├── Progress-Dashboard.html  # Progress Dashboard UI
+│   ├── css/                     # Stylesheets (incl. interview.css)
+│   └── js/                      # config.js, home.js, interview.js, speech.js, etc.
+├── sql/schema.sql               # Optional MySQL schema reference
+├── tests/test_interview_flow.py # Integrated backend & workflow test suite
+├── API_INTEGRATION.md           # Complete API reference
+├── .env.example                 # Safe configuration template
+├── requirements.txt             # Python dependencies
+└── start_careergenie.bat        # Single Windows startup script
+```
 
-Create a .env file:
+---
 
-API_KEY=your_api_key
-DATABASE_URL=your_database_url
+## Security & Notes
 
-⚠️ Never upload API keys, passwords, or other sensitive information to GitHub.
-
-5. Run the project
-
-Start the required frontend, backend, and AI services according to your project configuration.
-
-📊 Main Modules
-Module	Purpose
-🔐 Authentication	User registration and login
-📄 Resume Analysis	Analyze and improve resumes
-💼 Job Recommendation	Recommend suitable job roles
-🧠 Aptitude	Practice aptitude questions
-💻 Coding	Practice coding problems
-🎤 Interview	HR and technical preparation
-🤖 AI Agent	Conduct AI-powered mock interviews
-📈 Performance	Provide scores and feedback
-🎯 Objectives
-Provide an all-in-one job preparation platform
-Reduce the need for multiple preparation platforms
-Personalize preparation using AI
-Help candidates identify skill gaps
-Improve resume quality
-Provide realistic interview practice
-Provide actionable feedback
-👥 Target Users
-
-CareerGenie AI is designed for:
-
-🎓 College students
-👨‍💻 Fresh graduates
-💼 Job seekers
-🏫 Placement candidates
-🚀 Students preparing for technical interviews
-🌟 Advantages
-All-in-one job preparation platform
-AI-powered personalized preparation
-Resume-based recommendations
-Interactive AI mock interviews
-Structured placement preparation
-Skill-gap identification
-Personalized feedback
-Multiple preparation modules in one platform
-🔮 Future Scope
-🎙️ Voice-based AI interviews
-📹 Video interview analysis
-🗣️ Multilingual interview support
-📊 Advanced performance analytics
-🎯 Personalized learning paths
-📚 AI-generated study plans
-🏢 Company-specific interview preparation
-📈 Long-term preparation tracking
-🤖 Advanced autonomous AI agents
-🚧 Project Status
-
-Status: Under Development
-
-CareerGenie AI is being developed as a final-year academic project.
-
-👨‍💻 Development Team
-
-CareerGenie AI is developed by a team of students.
-
-Role	Responsibility
-AI Module Developer	AI features, resume analysis, recommendations & AI agent
-Backend Developer	APIs and application logic
-Database Developer	Database design and management
-Frontend Developer	User interface and frontend
-🔐 Security
-Store API keys in environment variables.
-Never commit .env files.
-Never upload passwords or private credentials.
-Add sensitive files to .gitignore.
-📜 License
-
-This project is developed for educational and academic purposes.
-
-⭐ Support
-
-If you find this project useful, consider giving the repository a ⭐ on GitHub.
-
-🚀 CareerGenie AI
-Prepare Smarter. Practice Better. Get Career Ready.
+- Never commit `.env` or share real API keys; `GEMINI_API_KEY` stays strictly server-side.
+- AI Interview never trusts a `user_id` or resume payload sent from the browser—both are verified and loaded server-side from `session["user_id"]`.
+- Voice mode uses the browser Web Speech API (Chrome or Edge recommended). Typed answer mode works in all browsers.
+- `CODE_RUNNER=local` executes submitted coding-round code locally without a container sandbox; keep it for local demonstration only.
+- See [`API_INTEGRATION.md`](API_INTEGRATION.md) for full endpoint documentation.

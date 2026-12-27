@@ -69,3 +69,54 @@ CREATE TABLE IF NOT EXISTS aptitude_attempts (
     correct INT NULL,
     percentage DOUBLE NULL
 ) CHARACTER SET utf8mb4;
+<<<<<<< HEAD
+
+CREATE TABLE IF NOT EXISTS jobprep_profiles (
+    user_id VARCHAR(64) PRIMARY KEY,
+    skills_json TEXT NOT NULL,
+    education VARCHAR(200) NOT NULL DEFAULT '',
+    experience_years DOUBLE NOT NULL DEFAULT 0,
+    preferred_role VARCHAR(120) NOT NULL DEFAULT '',
+    preferred_location VARCHAR(120) NOT NULL DEFAULT '',
+    updated_at DOUBLE NOT NULL
+) CHARACTER SET utf8mb4;
+
+CREATE TABLE IF NOT EXISTS jobprep_saved_jobs (
+    id VARCHAR(32) PRIMARY KEY,
+    user_id VARCHAR(64) NOT NULL,
+    job_id VARCHAR(128) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    company VARCHAR(120) NOT NULL,
+    location VARCHAR(160) NOT NULL,
+    job_type VARCHAR(40) NOT NULL DEFAULT '',
+    work_mode VARCHAR(40) NOT NULL DEFAULT '',
+    experience VARCHAR(40) NOT NULL DEFAULT '',
+    salary VARCHAR(80) NOT NULL DEFAULT '',
+    url TEXT NOT NULL,
+    skills_json TEXT NOT NULL,
+    description TEXT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'saved',
+    notes TEXT NOT NULL,
+    is_sample TINYINT NOT NULL DEFAULT 0,
+    created_at DOUBLE NOT NULL,
+    updated_at DOUBLE NOT NULL,
+    UNIQUE KEY uniq_user_job (user_id, job_id),
+    INDEX idx_jps_user (user_id, updated_at)
+) CHARACTER SET utf8mb4;
+
+CREATE TABLE IF NOT EXISTS jobprep_match_history (
+    id VARCHAR(32) PRIMARY KEY,
+    user_id VARCHAR(64) NOT NULL,
+    skills_json TEXT NOT NULL,
+    preferred_role VARCHAR(120) NOT NULL DEFAULT '',
+    preferred_location VARCHAR(120) NOT NULL DEFAULT '',
+    experience_years DOUBLE NOT NULL DEFAULT 0,
+    matches_count INT NOT NULL DEFAULT 0,
+    top_match_title VARCHAR(255) NOT NULL DEFAULT '',
+    top_match_score INT NULL,
+    is_sample TINYINT NOT NULL DEFAULT 0,
+    created_at DOUBLE NOT NULL,
+    INDEX idx_jpm_user (user_id, created_at)
+) CHARACTER SET utf8mb4;
+=======
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab

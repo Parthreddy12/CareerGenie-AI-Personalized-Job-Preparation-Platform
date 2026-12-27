@@ -78,6 +78,29 @@ document.addEventListener("DOMContentLoaded", function () {
                     atsMeta.textContent = `${data.resume.rating || "Analyzed"} · ${data.resume.skills_count} skills found`;
                 }
             }
+<<<<<<< HEAD
+
+            if (data.job_preparation) {
+                const jpSaved = document.getElementById("dashJpSaved");
+                const jpApplied = document.getElementById("dashJpApplied");
+                const jpBest = document.getElementById("dashJpBestMatch");
+                const jpMeta = document.getElementById("dashJpMatchMeta");
+                if (jpSaved) jpSaved.textContent = String(data.job_preparation.saved_jobs || 0);
+                if (jpApplied) jpApplied.textContent = String(data.job_preparation.applied_jobs || 0);
+                if (jpBest) {
+                    jpBest.textContent = data.job_preparation.best_match_score != null
+                        ? data.job_preparation.best_match_score + "%"
+                        : "--";
+                }
+                if (jpMeta) {
+                    const runs = data.job_preparation.match_runs || 0;
+                    jpMeta.textContent = runs > 0
+                        ? `${runs} skill-match ${runs === 1 ? "search" : "searches"} recorded.`
+                        : "Run a skill match to track progress.";
+                }
+            }
+=======
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
         })
         .catch(() => {
             // Keep existing dashboard view if server is offline or unauthenticated

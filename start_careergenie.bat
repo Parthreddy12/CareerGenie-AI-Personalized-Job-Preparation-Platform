@@ -55,7 +55,11 @@ echo [3/4] Checking port %APP_PORT% for existing server...
 if errorlevel 1 goto start_server
 
 echo [INFO] Port %APP_PORT% is already in use. Checking server health...
+<<<<<<< HEAD
+"%PYTHON_EXE%" -c "import urllib.request, json, sys; d=json.loads(urllib.request.urlopen('%BASE_URL%/api/health', timeout=2).read().decode()); h=urllib.request.urlopen('%BASE_URL%/frontend/home.html', timeout=2).status; m=d.get('modules') or {}; sys.exit(0 if d.get('unified') and m.get('aptitude') and m.get('job_preparation') and h==200 else 1)" >nul 2>&1
+=======
 "%PYTHON_EXE%" -c "import urllib.request, json, sys; d=json.loads(urllib.request.urlopen('%BASE_URL%/api/health', timeout=2).read().decode()); h=urllib.request.urlopen('%BASE_URL%/frontend/home.html', timeout=2).status; m=d.get('modules') or {}; sys.exit(0 if d.get('unified') and m.get('aptitude') and h==200 else 1)" >nul 2>&1
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
 if not errorlevel 1 (
     echo [INFO] CareerGenie AI is already running with all modules at %BASE_URL%/frontend/home.html
     echo Opening it in your browser...
@@ -94,6 +98,10 @@ echo   Home Page          : %BASE_URL%/frontend/home.html
 echo   Aptitude Test      : %BASE_URL%/frontend/Aptitude.html
 echo   Coding Practice    : %BASE_URL%/frontend/Coding.html
 echo   AI Interview       : %BASE_URL%/frontend/Ai-interview.html
+<<<<<<< HEAD
+echo   Job Preparation    : %BASE_URL%/frontend/Job-Preparation.html
+=======
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
 echo   Progress Dashboard : %BASE_URL%/frontend/Progress-Dashboard.html
 echo   Health Check       : %BASE_URL%/api/health
 echo.

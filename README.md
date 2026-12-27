@@ -29,7 +29,12 @@ CareerGenie AI is a **single-server, unified AI-powered job preparation platform
 | Aptitude Test | `/frontend/Aptitude.html` | Timed tests across 5 categories & 3 difficulties, autosave, server-side scoring, explanations & attempt history |
 | Coding Practice | `/frontend/Coding.html` (or `/coding`) | Multi-language coding challenges, local runner, history, optional Gemini AI review |
 | AI Interview | `/frontend/Ai-interview.html` | Auth-protected adaptive voice & text mock interview (Mixed, Technical, HR, Behavioral), resume-based questions, live radar/feedback, final report, history |
+<<<<<<< HEAD
+| Job Preparation | `/frontend/Job-Preparation.html` (or `/job-preparation`) | Live Adzuna India listings (or labeled sample fallback), skill match engine synced with Resume Analysis, Top 10 employers, saved/applied job tracking, match history |
+| Progress Dashboard | `/frontend/Progress-Dashboard.html` | Live authenticated summary of completed interviews, aptitude tests, coding problems solved, resume ATS score, and job preparation progress |
+=======
 | Progress Dashboard | `/frontend/Progress-Dashboard.html` | Live authenticated summary of completed interviews, coding problems solved, and resume ATS score |
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
 
 ---
 
@@ -76,6 +81,11 @@ CareerGenie AI/
 │   ├── app.py                   # Single unified Flask entry point
 │   ├── aptitude.py              # Integrated Aptitude Test blueprint & scoring
 │   ├── aptitude_questions.py    # Server-side aptitude question bank (75 questions)
+<<<<<<< HEAD
+│   ├── job_service.py           # Adzuna India job aggregator & skill matching engine
+│   ├── jobprep_routes.py        # Integrated Job Preparation blueprint & persistence
+=======
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
 │   ├── interview_agent/         # Integrated AI Interview blueprint & services
 │   ├── coding_module/           # Integrated Coding Practice blueprint & runner
 │   ├── routes/resume_routes.py  # Resume upload, analysis & profile persistence
@@ -89,6 +99,10 @@ CareerGenie AI/
 │   ├── Resume.html              # Resume Analysis UI
 │   ├── Aptitude.html            # Aptitude Test UI
 │   ├── Coding.html              # Coding Practice UI
+<<<<<<< HEAD
+│   ├── Job-Preparation.html     # Job Preparation hub (jobs, matching, saved/applied)
+=======
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
 │   ├── Progress-Dashboard.html  # Progress Dashboard UI
 │   ├── css/                     # Stylesheets (incl. interview.css)
 │   └── js/                      # config.js, home.js, interview.js, speech.js, etc.

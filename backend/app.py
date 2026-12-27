@@ -29,12 +29,20 @@ log = logging.getLogger("careergenie")
 
 try:
     from aptitude import get_summary as get_aptitude_summary, init_aptitude
+<<<<<<< HEAD
+    from jobprep_routes import get_summary as get_jobprep_summary, init_jobprep
+=======
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
     from routes.resume_routes import resume_bp
     from coding_module import init_coding
     from interview_agent import register_interview
     from interview_agent.routes import current_user_id as interview_user_id, manager as interview_manager
 except ModuleNotFoundError:
     from .aptitude import get_summary as get_aptitude_summary, init_aptitude
+<<<<<<< HEAD
+    from .jobprep_routes import get_summary as get_jobprep_summary, init_jobprep
+=======
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
     from .routes.resume_routes import resume_bp
     from .coding_module import init_coding
     from .interview_agent import register_interview
@@ -50,10 +58,27 @@ app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5 MB
 
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
+<<<<<<< HEAD
+_cors_origins = [
+    "http://127.0.0.1:5000", "http://localhost:5000",
+    "http://127.0.0.1:5500", "http://localhost:5500",
+    "http://127.0.0.1:5501", "http://localhost:5501",
+    "http://127.0.0.1:5502", "http://localhost:5502",
+    "http://127.0.0.1:8000", "http://localhost:8000",
+]
+_extra_origin = (os.getenv("ALLOWED_ORIGIN") or "").strip()
+if _extra_origin and _extra_origin not in _cors_origins:
+    _cors_origins.append(_extra_origin)
+
+=======
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
 # Same-origin requests need no CORS, while keeping local dev origins allowed if needed.
 CORS(
     app,
     supports_credentials=True,
+<<<<<<< HEAD
+    origins=_cors_origins,
+=======
     origins=[
         "http://127.0.0.1:5000", "http://localhost:5000",
         "http://127.0.0.1:5500", "http://localhost:5500",
@@ -61,6 +86,7 @@ CORS(
         "http://127.0.0.1:5502", "http://localhost:5502",
         "http://127.0.0.1:8000", "http://localhost:8000",
     ],
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
 )
 
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
@@ -112,6 +138,63 @@ def aptitude_user_id():
 init_aptitude(app, aptitude_db, aptitude_user_id)
 
 
+<<<<<<< HEAD
+def jobprep_db():
+    """Reuse the main CareerGenie database (MySQL when configured, else backend/careergenie.db)."""
+    if os.getenv("INTERVIEW_STORAGE", "sqlite").strip().lower() == "mysql":
+        import pymysql
+        return pymysql.connect(
+            host=os.getenv("DB_HOST", "localhost"),
+            port=int(os.getenv("DB_PORT", "3306")),
+            user=os.getenv("DB_USER", "root"),
+            password=os.getenv("DB_PASSWORD", ""),
+            database=os.getenv("DB_NAME", "careergenie"),
+            charset="utf8mb4",
+        )
+    db_path = os.getenv("INTERVIEW_SQLITE_PATH", str(BASE_DIR / "careergenie.db"))
+    return sqlite3.connect(db_path, timeout=10)
+
+
+def jobprep_user_id():
+    """Respect CareerGenie's session/JWT authentication.
+
+    When JOBPREP_AUTH_MODE=session, require a verified session/JWT user even if
+    INTERVIEW_ALLOW_DEV_USER is enabled. Otherwise follow interview_user_id()
+    (which enforces login whenever INTERVIEW_ALLOW_DEV_USER=0).
+    """
+    if os.getenv("JOBPREP_AUTH_MODE", "dev").strip().lower() == "session":
+        for key in ("user_id", "uid", "id"):
+            if session.get(key):
+                return str(session[key])
+        auth = request.headers.get("Authorization", "")
+        secret = os.getenv("JWT_SECRET_KEY") or os.getenv("JWT_SECRET") or os.getenv("SECRET_KEY")
+        if auth.startswith("Bearer ") and secret:
+            try:
+                import jwt
+                payload = jwt.decode(auth[7:], secret, algorithms=["HS256"])
+                uid = (
+                    payload.get("user_id") or payload.get("id") or payload.get("sub")
+                    or (payload.get("identity") if not isinstance(payload.get("identity"), dict) else payload["identity"].get("id"))
+                )
+                if uid:
+                    return str(uid)
+            except Exception:
+                return None
+        return None
+    return interview_user_id()
+
+
+def _jobprep_get_resume(uid):
+    return interview_manager().store.get_resume(uid)
+
+
+# 5. Job Preparation (/api/jobprep/*, /job-preparation)
+_jobprep_storage = "mysql" if os.getenv("INTERVIEW_STORAGE", "sqlite").strip().lower() == "mysql" else "sqlite"
+init_jobprep(app, jobprep_db, jobprep_user_id, get_resume_fn=_jobprep_get_resume, storage_kind=_jobprep_storage)
+
+
+=======
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
 def _no_store(response):
     response.headers["Cache-Control"] = "no-store"
     return response
@@ -182,6 +265,11 @@ def health():
             "aptitude": "aptitude" in app.extensions,
             "coding": "cg_coding" in app.extensions,
             "interview": "interview_agent" in app.blueprints,
+<<<<<<< HEAD
+            "job_preparation": "jobprep" in app.extensions,
+            "adzuna_configured": bool((os.getenv("ADZUNA_APP_ID") or "").strip() and (os.getenv("ADZUNA_APP_KEY") or "").strip()),
+=======
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
             "interview_storage": storage_kind,
         },
     })
@@ -276,6 +364,21 @@ def dashboard_summary():
             if conn is not None:
                 conn.close()
 
+<<<<<<< HEAD
+    jobprep_summary = {"saved_jobs": 0, "applied_jobs": 0, "match_runs": 0, "best_match_score": None, "recent_saved": []}
+    if "jobprep" in app.extensions:
+        jp_conn = None
+        try:
+            jp_conn = jobprep_db()
+            jobprep_summary = get_jobprep_summary(jp_conn, uid)
+        except Exception:
+            log.exception("Failed to read job preparation stats for dashboard")
+        finally:
+            if jp_conn is not None:
+                jp_conn.close()
+
+=======
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
     return _no_store(jsonify({
         "status": "success",
         "user_id": uid,
@@ -291,6 +394,10 @@ def dashboard_summary():
             "submissions": coding_total,
         },
         "aptitude": aptitude_summary,
+<<<<<<< HEAD
+        "job_preparation": jobprep_summary,
+=======
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
     }))
 
 

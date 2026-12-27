@@ -11,7 +11,11 @@ Frontend JavaScript pages use the centralized helper [`frontend/js/config.js`](f
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
 | `GET` | `/` | Public | Redirects browser HTML requests to `/frontend/home.html`; returns JSON status for API probes. |
+<<<<<<< HEAD
+| `GET` | `/api/health` | Public | Unified health check reporting `resume`, `aptitude`, `coding`, `interview`, `job_preparation`, `adzuna_configured`, and `interview_storage`. |
+=======
 | `GET` | `/api/health` | Public | Unified health check reporting `resume`, `coding`, `interview`, `interview_storage`, and `gemini_configured`. |
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
 | `GET` | `/api/check-config` | Public | Checks whether `GEMINI_API_KEY` is configured (never returns the key). |
 | `POST` | `/api/application/shutdown` | Local only | Gracefully shuts down the unified Flask server (`127.0.0.1` / `::1` only). |
 
@@ -70,7 +74,11 @@ All session endpoints require a verified Flask session cookie (`session["user_id
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
+<<<<<<< HEAD
+| `GET` | `/api/dashboard/summary` | Required (`401`) | Aggregates live completed interview count, average interview score, coding solved count, aptitude attempts/average, latest saved resume ATS score, and Job Preparation saved/applied jobs & match stats for the authenticated user. |
+=======
 | `GET` | `/api/dashboard/summary` | Required (`401`) | Aggregates live completed interview count, average interview score, coding solved count, and latest saved resume ATS score for the authenticated user. |
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
 
 ---
 
@@ -86,3 +94,27 @@ Preserved from the existing backend integration (SQLite `backend/coding.db`).
 | `POST` | `/api/coding/submit` | Configurable | Evaluates code against hidden tests and records submission (requires `X-CG-Request: 1`). |
 | `POST` | `/api/coding/review` | Configurable | Requests optional Gemini code review (requires `X-CG-Request: 1`). |
 | `GET` | `/api/coding/history` | Configurable | Returns recent submissions. |
+<<<<<<< HEAD
+
+---
+
+## 7. Job Preparation Module (`/api/jobprep/*`)
+
+Integrated into the main Flask server and reusing `backend/careergenie.db` (or MySQL when `INTERVIEW_STORAGE=mysql`) with tables `jobprep_profiles`, `jobprep_saved_jobs`, and `jobprep_match_history`.
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `GET` | `/job-preparation` | Public | Redirects (`302`) to `/frontend/Job-Preparation.html`. |
+| `GET` | `/frontend/JobPreparation.html` | Public | Legacy filename redirect (`302`) to `/frontend/Job-Preparation.html`. |
+| `GET` | `/api/jobprep/health` | Public | Reports `ok`, `storage`, `adzuna_configured`, `country`, `companies_count`, `cache`, and `auth_required`. |
+| `GET` | `/api/jobprep/companies` | Public | Returns the 10 target IT employers and official career portal links. |
+| `GET` | `/api/jobprep/jobs` | Public | Returns cached Adzuna India listings (optional `?refresh=1`, 30s cooldown) or clearly labeled sample listings when API keys are missing/unavailable. |
+| `GET` | `/api/jobprep/profile` | Auth-aware | Returns saved Job Preparation preferences and the authenticated user's latest saved resume summary (`user_resumes`). |
+| `PUT` | `/api/jobprep/profile` | Auth-aware | Saves Job Preparation preferences (skills, education, experience, preferred role, location). |
+| `POST` | `/api/jobprep/recommend` | Auth-aware | Ranks jobs by skill match % and missing skills (accepts `skills` list or `use_resume: true`). Records match history; returns a JSON array. |
+| `GET` | `/api/jobprep/saved` | Auth-aware | Lists saved/applied jobs for the authenticated user. |
+| `POST` | `/api/jobprep/saved` | Auth-aware | Saves a job or updates its status (`saved` \| `applied`) and personal notes. |
+| `DELETE` | `/api/jobprep/saved/<job_id>` | Auth-aware | Removes a saved job belonging to the authenticated user. |
+| `GET` | `/api/jobprep/history` | Auth-aware | Lists up to 20 recent skill-match searches for the authenticated user. |
+=======
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab

@@ -1,20 +1,268 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CareerGenie AI - Job Preparation</title>
-<style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-  body{background:#020b20;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
-  h1{font-size:40px;margin-bottom:12px}h1 span{color:#168cff}
-  p{color:#b7c7df;margin-bottom:28px}
-  a{color:#fff;text-decoration:none;background:#168cff;padding:12px 26px;border-radius:25px}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerGenie AI - Job Preparation</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="css/job-preparation.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 <body>
-  <h1>Job Preparation <span>AI</span></h1>
-  <p>Personalized job preparation guidance is coming soon.</p>
-  <a href="home.html">Back to Home</a>
+
+<header class="jp-navbar">
+    <a href="home.html" class="jp-logo" aria-label="CareerGenie AI home">
+        <i class="fa-solid fa-robot" aria-hidden="true"></i>
+        <span>CareerGenie <b>AI</b></span>
+    </a>
+
+    <button type="button" class="jp-nav-toggle" id="jpNavToggle"
+        aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="jpNavMenu">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    </button>
+
+    <nav class="jp-nav-links" id="jpNavMenu" aria-label="Main navigation">
+        <a href="home.html">Home</a>
+        <a href="Resume.html">Resume Analysis</a>
+        <a href="Aptitude.html">Aptitude</a>
+        <a href="Coding.html">Coding</a>
+        <a href="Ai-interview.html">AI Interview</a>
+        <a href="Job-Preparation.html" class="active" aria-current="page">Job Prep</a>
+        <a href="Progress-Dashboard.html">Dashboard</a>
+    </nav>
+
+    <div class="jp-user-area" id="jpUserArea">
+        <a href="Login.html?next=/frontend/Job-Preparation.html" class="jp-auth-btn" id="jpAuthLink">
+            <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Login
+        </a>
+    </div>
+</header>
+
+<main id="jp" class="jp-container">
+
+    <!-- Hero -->
+    <section class="jp-hero glass">
+        <div class="jp-hero-copy">
+            <span class="jp-eyebrow">
+                <i class="fa-solid fa-briefcase" aria-hidden="true"></i>
+                Personalized Job Preparation
+            </span>
+            <h1>Find Your <span class="grad">Next Role</span></h1>
+            <p class="jp-lead">
+                Explore opportunities across 10 major IT employers, match jobs against your resume skills,
+                track saved and applied roles, and uncover the exact skills to build next.
+            </p>
+            <div class="jp-hero-actions">
+                <button type="button" class="btn btn-primary" id="jumpMatchBtn">
+                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Match My Skills
+                </button>
+                <button type="button" class="btn btn-ghost" id="refreshJobsBtn">
+                    <i class="fa-solid fa-rotate" aria-hidden="true"></i> Refresh Listings
+                </button>
+            </div>
+        </div>
+
+        <div class="jp-stats" aria-label="Job preparation summary">
+            <div class="jp-stat">
+                <span class="jp-stat-value" id="statTotalJobs">0</span>
+                <span class="jp-stat-label">Openings Loaded</span>
+            </div>
+            <div class="jp-stat">
+                <span class="jp-stat-value" id="statCompanies">10</span>
+                <span class="jp-stat-label">Top Employers</span>
+            </div>
+            <div class="jp-stat">
+                <span class="jp-stat-value" id="statSaved">0</span>
+                <span class="jp-stat-label">Saved Roles</span>
+            </div>
+            <div class="jp-stat">
+                <span class="jp-stat-value" id="statApplied">0</span>
+                <span class="jp-stat-label">Applied</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Status / Error / Auth notices -->
+    <div id="status" class="jp-status" role="status" aria-live="polite">
+        <i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
+        <span>Loading job listings…</span>
+    </div>
+    <div id="errorBanner" class="jp-banner jp-banner-error" role="alert" hidden></div>
+    <div id="noticeBanner" class="jp-banner jp-banner-info" role="status" hidden></div>
+
+    <!-- Navigation Tabs -->
+    <div class="jp-tabs" role="tablist" aria-label="Job preparation sections">
+        <button type="button" role="tab" class="jp-tab active" data-tab="explore" aria-selected="true">
+            <i class="fa-solid fa-compass" aria-hidden="true"></i> Match &amp; Explore
+        </button>
+        <button type="button" role="tab" class="jp-tab" data-tab="saved" aria-selected="false">
+            <i class="fa-solid fa-bookmark" aria-hidden="true"></i> Saved &amp; Applied
+            <span class="jp-pill" id="savedTabBadge">0</span>
+        </button>
+        <button type="button" role="tab" class="jp-tab" data-tab="companies" aria-selected="false">
+            <i class="fa-solid fa-building" aria-hidden="true"></i> Top 10 Companies
+        </button>
+        <button type="button" role="tab" class="jp-tab" data-tab="history" aria-selected="false">
+            <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Match History
+        </button>
+    </div>
+
+    <!-- TAB 1: MATCH & EXPLORE -->
+    <div id="tab-explore" class="jp-tab-panel" role="tabpanel">
+
+        <!-- Skill Match Section -->
+        <section class="jp-section" id="matchSection" aria-labelledby="matchHeading">
+            <div class="jp-section-head">
+                <div>
+                    <h2 id="matchHeading"><i class="fa-solid fa-bullseye" aria-hidden="true"></i> Your Skill Match</h2>
+                    <p class="muted">Enter your skills manually or pull them directly from your latest Resume Analysis.</p>
+                </div>
+                <div class="jp-resume-sync" id="resumeSyncBox" hidden>
+                    <span id="resumeSyncText" class="muted"></span>
+                    <button type="button" class="btn btn-cyan btn-sm" id="useResumeBtn">
+                        <i class="fa-solid fa-file-import" aria-hidden="true"></i> Use Resume Skills
+                    </button>
+                </div>
+            </div>
+
+            <form id="profile" class="glass jp-form-grid">
+                <label>
+                    Skills (comma separated)
+                    <input name="skills" id="skillsInput" required placeholder="Python, SQL, Excel, Pandas">
+                </label>
+                <label>
+                    Education
+                    <input name="education" id="educationInput" placeholder="B.Tech / B.Sc. Computer Science">
+                </label>
+                <label>
+                    Experience (years)
+                    <input name="experience" id="experienceInput" type="number" min="0" max="60" step="0.5" value="0">
+                </label>
+                <label>
+                    Preferred Role
+                    <input name="role" id="roleInput" placeholder="Data Analyst">
+                </label>
+                <label>
+                    Preferred Location
+                    <input name="location" id="locationInput" placeholder="Pune">
+                </label>
+                <div class="jp-form-actions">
+                    <button type="submit" class="btn btn-primary" id="matchBtn">
+                        <i class="fa-solid fa-magnifying-glass-chart" aria-hidden="true"></i> Show My Matches
+                    </button>
+                    <button type="button" class="btn btn-ghost" id="savePrefsBtn">
+                        <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save Profile
+                    </button>
+                </div>
+            </form>
+
+            <div id="matches" class="grid jp-cards-space"></div>
+        </section>
+
+        <!-- Jobs Listing Section -->
+        <section class="jp-section" id="jobsSection" aria-labelledby="jobsHeading">
+            <div class="jp-section-head">
+                <div>
+                    <h2 id="jobsHeading"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Available Jobs</h2>
+                    <p id="count" class="muted">Loading…</p>
+                </div>
+            </div>
+
+            <div id="filters" class="glass jp-filter-grid">
+                <input id="q" type="search" placeholder="Search job role or skill" aria-label="Search job role or skill">
+                <select data-k="company" aria-label="Company"><option value="">All companies</option></select>
+                <select data-k="location" aria-label="Location"><option value="">All locations</option></select>
+                <select data-k="type" aria-label="Job type">
+                    <option value="">Any job type</option>
+                    <option>Internship</option>
+                    <option>Full-time</option>
+                    <option>Part-time</option>
+                </select>
+                <select data-k="experience" aria-label="Experience">
+                    <option value="">Any experience</option>
+                    <option>Fresher</option>
+                    <option>Experienced</option>
+                </select>
+                <select data-k="mode" aria-label="Work mode">
+                    <option value="">Any work mode</option>
+                    <option>Remote</option>
+                    <option>Hybrid</option>
+                    <option>On-site</option>
+                </select>
+                <button id="reset" type="button" class="btn btn-ghost">
+                    <i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i> Clear Filters
+                </button>
+            </div>
+
+            <div id="jobs" class="grid jp-cards-space"></div>
+        </section>
+    </div>
+
+    <!-- TAB 2: SAVED & APPLIED -->
+    <div id="tab-saved" class="jp-tab-panel" role="tabpanel" hidden>
+        <section class="jp-section" aria-labelledby="savedHeading">
+            <div class="jp-section-head">
+                <div>
+                    <h2 id="savedHeading"><i class="fa-solid fa-bookmark" aria-hidden="true"></i> Saved &amp; Applied Jobs</h2>
+                    <p class="muted">Bookmarked opportunities and applications tied to your CareerGenie account.</p>
+                </div>
+                <select id="savedStatusFilter" class="jp-inline-select" aria-label="Filter saved jobs by status">
+                    <option value="">All statuses</option>
+                    <option value="saved">Saved</option>
+                    <option value="applied">Applied</option>
+                </select>
+            </div>
+            <div id="savedJobs" class="grid"></div>
+        </section>
+    </div>
+
+    <!-- TAB 3: TOP 10 COMPANIES -->
+    <div id="tab-companies" class="jp-tab-panel" role="tabpanel" hidden>
+        <section class="jp-section" aria-labelledby="companiesHeading">
+            <div class="jp-section-head">
+                <div>
+                    <h2 id="companiesHeading"><i class="fa-solid fa-building" aria-hidden="true"></i> Top 10 Employers</h2>
+                    <p class="muted">Direct official career portals and currently loaded openings count.</p>
+                </div>
+            </div>
+            <div id="companies" class="grid"></div>
+        </section>
+    </div>
+
+    <!-- TAB 4: MATCH HISTORY -->
+    <div id="tab-history" class="jp-tab-panel" role="tabpanel" hidden>
+        <section class="jp-section" aria-labelledby="historyHeading">
+            <div class="jp-section-head">
+                <div>
+                    <h2 id="historyHeading"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Recent Skill Matches</h2>
+                    <p class="muted">Review past skill-matching searches and re-run them in one click.</p>
+                </div>
+            </div>
+            <div id="matchHistory" class="jp-history-list"></div>
+        </section>
+    </div>
+
+    <!-- Detail Modal -->
+    <dialog id="detail" class="glass jp-dialog" aria-labelledby="detailTitle"></dialog>
+
+</main>
+
+<footer class="jp-footer">
+    <div class="jp-footer-inner">
+        <span>&copy; 2026 CareerGenie AI. All rights reserved.</span>
+        <nav aria-label="Footer navigation">
+            <a href="home.html">Home</a>
+            <a href="Resume.html">Resume Analysis</a>
+            <a href="Aptitude.html">Aptitude Test</a>
+            <a href="Coding.html">Coding Practice</a>
+            <a href="Ai-interview.html">AI Interview</a>
+            <a href="Progress-Dashboard.html">Dashboard</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+    </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/job-preparation.js"></script>
 </body>
 </html>

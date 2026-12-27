@@ -227,10 +227,22 @@ class UnifiedAppIntegrationTests(unittest.TestCase):
         import app as main_app
         import sqlite3
         from aptitude import SCHEMA as APTITUDE_SCHEMA
+<<<<<<< HEAD
+        from jobprep_routes import SCHEMA_STATEMENTS as JOBPREP_SCHEMA
+=======
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
         conn = sqlite3.connect(os.environ["APTITUDE_SQLITE_PATH"])
         conn.execute(APTITUDE_SCHEMA)
         conn.commit()
         conn.close()
+<<<<<<< HEAD
+        jp_conn = sqlite3.connect(os.environ["INTERVIEW_SQLITE_PATH"])
+        for stmt in JOBPREP_SCHEMA:
+            jp_conn.execute(stmt)
+        jp_conn.commit()
+        jp_conn.close()
+=======
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
         main_app.app.config["TESTING"] = True
         self.app = main_app.app
         self.client = self.app.test_client()
@@ -282,6 +294,10 @@ class UnifiedAppIntegrationTests(unittest.TestCase):
         self.assertTrue(h["modules"]["aptitude"])
         self.assertTrue(h["modules"]["coding"])
         self.assertTrue(h["modules"]["interview"])
+<<<<<<< HEAD
+        self.assertTrue(h["modules"]["job_preparation"])
+=======
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
         self.assertEqual(h["modules"]["interview_storage"], "sqlite")
 
         ih = self.client.get("/api/interview/health").get_json()
@@ -295,10 +311,20 @@ class UnifiedAppIntegrationTests(unittest.TestCase):
     def test_static_pages_and_assets_load(self):
         pages = [
             "/frontend/home.html", "/frontend/Login.html", "/frontend/Resume.html",
+<<<<<<< HEAD
+            "/frontend/Aptitude.html", "/frontend/Coding.html", "/frontend/Job-Preparation.html",
+            "/frontend/Progress-Dashboard.html",
+            "/frontend/About.html", "/frontend/contact.html",
+            "/frontend/css/interview.css", "/frontend/css/aptitude.css", "/frontend/css/job-preparation.css",
+            "/frontend/js/config.js",
+            "/frontend/js/speech.js", "/frontend/js/interview.js", "/frontend/js/aptitude.js",
+            "/frontend/js/job-preparation.js",
+=======
             "/frontend/Aptitude.html", "/frontend/Coding.html", "/frontend/Progress-Dashboard.html",
             "/frontend/About.html", "/frontend/contact.html",
             "/frontend/css/interview.css", "/frontend/css/aptitude.css", "/frontend/js/config.js",
             "/frontend/js/speech.js", "/frontend/js/interview.js", "/frontend/js/aptitude.js",
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
             "/frontend/js/home.js", "/frontend/js/progress.js",
         ]
         for url in pages:
@@ -309,6 +335,17 @@ class UnifiedAppIntegrationTests(unittest.TestCase):
         self.assertEqual(redir.status_code, 302)
         self.assertIn("/frontend/Ai-interview.html", redir.headers["Location"])
 
+<<<<<<< HEAD
+        jp_redir = self.client.get("/job-preparation")
+        self.assertEqual(jp_redir.status_code, 302)
+        self.assertIn("/frontend/Job-Preparation.html", jp_redir.headers["Location"])
+
+        jp_legacy = self.client.get("/frontend/JobPreparation.html")
+        self.assertEqual(jp_legacy.status_code, 302)
+        self.assertIn("/frontend/Job-Preparation.html", jp_legacy.headers["Location"])
+
+=======
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
     def test_auth_protection_and_full_resume_to_interview_flow(self):
         # Unauthenticated redirects and 401s
         unauth_page = self.client.get("/frontend/Ai-interview.html")
@@ -473,6 +510,195 @@ class UnifiedAppIntegrationTests(unittest.TestCase):
             if old_key is not None:
                 os.environ["GEMINI_API_KEY"] = old_key
 
+<<<<<<< HEAD
+    def test_jobprep_full_workflow_auth_and_persistence(self):
+        import job_service as js
+
+        # Public catalog endpoints remain reachable without login
+        old_id = os.environ.pop("ADZUNA_APP_ID", None)
+        old_key = os.environ.pop("ADZUNA_APP_KEY", None)
+        old_mode = os.environ.get("JOBPREP_AUTH_MODE")
+        js.clear_cache()
+        try:
+            comps = self.client.get("/api/jobprep/companies")
+            self.assertEqual(comps.status_code, 200)
+            self.assertEqual(len(comps.get_json()), 10)
+            self.assertNotIn("aliases", comps.get_json()[0])
+
+            feed = self.client.get("/api/jobprep/jobs").get_json()
+            self.assertFalse(feed["live"])
+            self.assertTrue(feed["jobs"][0]["sample"])
+
+            # Protected endpoints return 401 when INTERVIEW_ALLOW_DEV_USER=0
+            self.assertEqual(self.client.get("/api/jobprep/profile").status_code, 401)
+            self.assertEqual(self.client.get("/api/jobprep/saved").status_code, 401)
+            self.assertEqual(self.client.get("/api/jobprep/history").status_code, 401)
+            self.assertEqual(self.client.post("/api/jobprep/recommend", json={"skills": ["Python"]}).status_code, 401)
+
+            # Login succeeds -> personalized Job Preparation features work end-to-end
+            self._login()
+            self.assertEqual(self.client.post("/api/jobprep/recommend", json={}).status_code, 400)
+            self.assertEqual(self.client.post("/api/jobprep/recommend", json={"skills": ["Python"], "experience": -2}).status_code, 400)
+
+            rec = self.client.post("/api/jobprep/recommend", json={
+                "skills": ["Python", "SQL", "Excel", "Pandas"],
+                "role": "Data Analyst",
+                "location": "Pune",
+                "experience": 0,
+                "save_profile": True,
+            })
+            self.assertEqual(rec.status_code, 200)
+            matches = rec.get_json()
+            self.assertEqual(matches[0]["title"], "Data Analyst Intern")
+            self.assertEqual(matches[0]["match"], 80)
+            self.assertEqual(matches[0]["missing"], ["power bi"])
+
+            # Saved profile & match history persist in DB
+            prof = self.client.get("/api/jobprep/profile").get_json()
+            self.assertEqual(prof["profile"]["role"], "Data Analyst")
+            hist = self.client.get("/api/jobprep/history").get_json()["history"]
+            self.assertEqual(len(hist), 1)
+            self.assertEqual(hist[0]["top_match_score"], 80)
+
+            # Save -> mark applied -> list -> update dashboard -> isolate other user -> delete
+            save_res = self.client.post("/api/jobprep/saved", json={
+                "id": matches[0]["id"],
+                "title": matches[0]["title"],
+                "company": matches[0]["company"],
+                "location": matches[0]["location"],
+                "type": matches[0]["type"],
+                "mode": matches[0]["mode"],
+                "experience": matches[0]["experience"],
+                "skills": matches[0]["skills"],
+                "sample": True,
+                "status": "saved",
+                "notes": "Revise SQL joins",
+            })
+            self.assertEqual(save_res.status_code, 200)
+            self.assertEqual(save_res.get_json()["job"]["status"], "saved")
+
+            app_res = self.client.post("/api/jobprep/saved", json={
+                "id": matches[0]["id"],
+                "title": matches[0]["title"],
+                "company": matches[0]["company"],
+                "location": matches[0]["location"],
+                "status": "applied",
+                "notes": "Applied on portal",
+            })
+            self.assertEqual(app_res.status_code, 200)
+            self.assertEqual(app_res.get_json()["job"]["status"], "applied")
+
+            dash = self.client.get("/api/dashboard/summary").get_json()
+            self.assertEqual(dash["job_preparation"]["saved_jobs"], 1)
+            self.assertEqual(dash["job_preparation"]["applied_jobs"], 1)
+            self.assertEqual(dash["job_preparation"]["best_match_score"], 80)
+
+            # Upload resume -> use_resume=True pulls skills server-side
+            up = self.client.post(
+                "/api/upload-resume",
+                data={"resume": (self._make_sample_docx(), "jp_resume.docx")},
+                content_type="multipart/form-data",
+            )
+            self.assertEqual(up.status_code, 200)
+            saved_file = BACKEND / "uploads" / up.get_json()["saved_filename"]
+            if saved_file.exists():
+                saved_file.unlink()
+
+            resume_match = self.client.post("/api/jobprep/recommend", json={"use_resume": True})
+            self.assertEqual(resume_match.status_code, 200)
+            self.assertGreaterEqual(len(resume_match.get_json()), 1)
+
+            # User isolation check
+            with self.client.session_transaction() as sess:
+                sess["user_id"] = "other_user"
+            self.assertEqual(self.client.get("/api/jobprep/saved").get_json()["jobs"], [])
+            self.assertEqual(self.client.get("/api/jobprep/history").get_json()["history"], [])
+            self.assertEqual(self.client.delete(f"/api/jobprep/saved/{matches[0]['id']}").status_code, 404)
+
+            # Switch back and delete cleanly
+            with self.client.session_transaction() as sess:
+                sess["user_id"] = "admin_test"
+            self.assertEqual(self.client.delete(f"/api/jobprep/saved/{matches[0]['id']}").status_code, 200)
+
+            # JOBPREP_AUTH_MODE=session blocks even if INTERVIEW_ALLOW_DEV_USER=1
+            os.environ["INTERVIEW_ALLOW_DEV_USER"] = "1"
+            os.environ["JOBPREP_AUTH_MODE"] = "session"
+            self.client.post("/api/logout")
+            self.assertEqual(self.client.get("/api/jobprep/saved").status_code, 401)
+
+            # Mocked live Adzuna path (and 401 message)
+            orig_get = js.requests.get
+            try:
+                class _FakeResp:
+                    status_code = 200
+                    def raise_for_status(self): pass
+                    def json(self):
+                        return {"results": [
+                            {
+                                "id": 99,
+                                "title": "Python <b>Intern</b>",
+                                "description": "SQL, Flask, hybrid &amp; 0-1 years",
+                                "company": {"display_name": "Infosys Ltd"},
+                                "location": {"display_name": "Pune"},
+                                "redirect_url": "https://example.com/job/99",
+                            },
+                            {
+                                "id": 100,
+                                "title": "Python Intern",
+                                "description": "Duplicate repost",
+                                "company": {"display_name": "Infosys Ltd"},
+                                "location": {"display_name": "Pune"},
+                                "redirect_url": "https://example.com/job/100",
+                            },
+                            {
+                                "id": 101,
+                                "title": "Sr. Java Developer",
+                                "description": "Java, Spring Boot",
+                                "company": {"display_name": "Infosys Ltd"},
+                                "location": {"display_name": "Bengaluru"},
+                                "redirect_url": "https://example.com/job/101",
+                            },
+                        ]}
+                os.environ["ADZUNA_APP_ID"] = "testid12"
+                os.environ["ADZUNA_APP_KEY"] = "testkey1234567890"
+                js.clear_cache()
+                js.requests.get = lambda *a, **k: _FakeResp()
+                live = js.get_jobs(refresh=True)
+                self.assertTrue(live["live"])
+                self.assertEqual(len(live["jobs"]), 2)
+                j = live["jobs"][0]
+                self.assertEqual((j["company"], j["type"], j["mode"], j["experience"]), ("Infosys", "Internship", "Hybrid", "Fresher"))
+                self.assertNotIn("<b>", j["title"])
+                self.assertIn("&", j["description"])
+                self.assertEqual(live["jobs"][1]["experience"], "Experienced")
+
+                class _Fake401:
+                    status_code = 401
+                js.clear_cache()
+                js.requests.get = lambda *a, **k: _Fake401()
+                denied = js.get_jobs(refresh=True)
+                self.assertFalse(denied["live"])
+                self.assertIn("authentication failed", denied["message"].lower())
+            finally:
+                js.requests.get = orig_get
+                js.clear_cache()
+        finally:
+            if old_id is None:
+                os.environ.pop("ADZUNA_APP_ID", None)
+            else:
+                os.environ["ADZUNA_APP_ID"] = old_id
+            if old_key is None:
+                os.environ.pop("ADZUNA_APP_KEY", None)
+            else:
+                os.environ["ADZUNA_APP_KEY"] = old_key
+            if old_mode is None:
+                os.environ.pop("JOBPREP_AUTH_MODE", None)
+            else:
+                os.environ["JOBPREP_AUTH_MODE"] = old_mode
+            os.environ["INTERVIEW_ALLOW_DEV_USER"] = "0"
+
+=======
+>>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

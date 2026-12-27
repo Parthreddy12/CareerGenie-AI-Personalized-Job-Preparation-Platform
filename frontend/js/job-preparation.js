@@ -136,12 +136,21 @@
             const data = await res.json();
             if (data.authenticated && data.user_id) {
                 state.userId = data.user_id;
+                const display = data.user
+                    ? `${data.user.full_name} (@${data.user.username})`
+                    : String(data.user_id);
                 area.innerHTML = `
-                    <span class="jp-user-chip" title="Signed-in user">
+                    <span class="jp-user-chip" title="Signed-in user ID #${esc(data.user_id)}">
                         <i class="fa-solid fa-user-circle" aria-hidden="true"></i>
-                        ${esc(data.user_id)}
+                        ${esc(display)}
                     </span>
+                    <button type="button" class="jp-auth-btn" id="jpLogoutBtn">
+                        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout
+                    </button>
                 `;
+                $("#jpLogoutBtn")?.addEventListener("click", () => {
+                    if (CFG.logout) CFG.logout("/frontend/Login.html");
+                });
             }
         } catch {
             // Keep default Login button when auth endpoint cannot be reached.

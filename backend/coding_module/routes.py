@@ -11,6 +11,11 @@ from werkzeug.exceptions import HTTPException
 from . import gemini, runner
 from .problems import BY_ID, PROBLEMS
 
+try:
+    import db as cg_db
+except ImportError:
+    from .. import db as cg_db
+
 log = logging.getLogger(__name__)
 FRONTEND = Path(__file__).parent / "frontend"
 bp = Blueprint("cg_coding", __name__)
@@ -180,6 +185,32 @@ def submit():
             "total, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (uuid.uuid4().hex, g.user_id, problem["id"], language, code, verdict, passed, total,
              ctx()["time"].time()))
+    # Record attempt snapshot in relational coding_scores table (linked to users.id)
+    int_uid = cg_db.int_user_id(g.user_id)
+    if int_uid is not None:
+        try:
+            all_rows = ctx()["db"].all(
+                "SELECT problem_id, verdict FROM cc_submissions WHERE user_id = ?",
+                (g.user_id,),
+            )
+            attempted_cnt = len({r["problem_id"] for r in all_rows})
+            solved_cnt = len({r["problem_id"] for r in all_rows if r.get("verdict") == "Accepted"})
+            pct = round((passed * 100.0 / total), 2) if total else 0.0
+            with cg_db.get_conn() as conn:
+                cg_db.execute(
+                    conn,
+                    "INSERT INTO coding_scores "
+                    "(user_id, problems_attempted, problems_solved, score, percentage, difficulty_level, problem_id, verdict) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        int_uid, attempted_cnt, solved_cnt, float(passed), pct,
+                        str(problem.get("level") or "Easy")[:20],
+                        str(problem.get("id") or "")[:40],
+                        verdict[:30],
+                    ),
+                )
+        except Exception:
+            log.exception("Failed to record coding_scores row for user %s", g.user_id)
     return {"verdict": verdict, "passed": passed, "total": total, "detail": detail}
 
 
@@ -208,3 +239,34 @@ def history():
     return ctx()["db"].all(
         "SELECT problem_id, language, verdict, passed, total, code, created_at FROM cc_submissions "
         "WHERE user_id = ? ORDER BY created_at DESC LIMIT 20", (g.user_id,))
+
+
+@api("/scores")
+def coding_scores():
+    int_uid = cg_db.int_user_id(g.user_id)
+    if int_uid is None:
+        return []
+    with cg_db.get_conn() as conn:
+        rows = cg_db.execute(
+            conn,
+            "SELECT id, problems_attempted, problems_solved, score, percentage, difficulty_level, "
+            "problem_id, verdict, submission_date FROM coding_scores "
+            "WHERE user_id = ? ORDER BY submission_date DESC, id DESC LIMIT 30",
+            (int_uid,),
+            fetch="all",
+        )
+    out = []
+    for r in rows:
+        dt = r.get("submission_date")
+        out.append({
+            "id": int(r["id"]),
+            "problems_attempted": int(r["problems_attempted"]),
+            "problems_solved": int(r["problems_solved"]),
+            "score": float(r["score"]),
+            "percentage": float(r["percentage"]),
+            "difficulty_level": r.get("difficulty_level") or "Easy",
+            "problem_id": r.get("problem_id") or "",
+            "verdict": r.get("verdict") or "",
+            "submission_date": dt.isoformat() if hasattr(dt, "isoformat") else str(dt or ""),
+        })
+    return out

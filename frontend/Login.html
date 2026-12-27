@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>CareerGenie AI - Login</title>
+    <link rel="icon" href="data:,">
 
     <script>
         if (new URLSearchParams(location.search).get("embed") === "1") {
@@ -14,89 +14,122 @@
     </script>
 
     <link rel="stylesheet" href="/frontend/css/login.css">
+    <style>
+        .login { max-width: 92vw; }
+        .auth-sub { text-align: center; color: #475569; font-size: 13px; margin: -12px 0 16px; }
+        .auth-msg { min-height: 20px; margin-top: 12px; font-size: 14px; text-align: center; border-radius: 6px; padding: 0; }
+        .auth-msg.err { color: #b91c1c; background: #fee2e2; padding: 8px 10px; border: 1px solid #fca5a5; }
+        .auth-msg.ok { color: #166534; background: #dcfce7; padding: 8px 10px; border: 1px solid #86efac; }
+        .login label { display: block; font-size: 12px; color: #334155; font-weight: 600; margin-top: 8px; }
+        .login input { margin: 4px 0 6px; color: #0f172a; background: #fff; }
+        .login button:disabled { opacity: 0.65; cursor: not-allowed; }
+    </style>
 </head>
 
 <body>
 
     <div class="login-container">
         <div class="login">
-            <div class="form">
+            <form class="form" id="loginForm" novalidate>
+                <h2>Welcome Back</h2>
+                <p class="auth-sub">Sign in to CareerGenie AI with your username or email.</p>
 
-                <input type="text" id="user_id" placeholder="Username" autocomplete="username">
+                <label for="user_id">Username or Email</label>
+                <input type="text" id="user_id" placeholder="Username or email address" autocomplete="username" required>
 
-                <input type="password" id="password" placeholder="Password" autocomplete="current-password">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required>
 
-                <a href="forgot.html" target="_top">Forgot Password?</a>
+                <a href="forgot.html" target="_top" style="display:inline-block;margin-top:4px;font-size:13px;">Forgot Password?</a>
 
-                <button type="button" id="loginBtn">Login</button>
+                <button type="submit" id="loginBtn">Login</button>
+
+                <p id="loginMessage" class="auth-msg" role="alert" aria-live="polite"></p>
 
                 <p>
                     Don't have an account?
                     <a href="signup.html" target="_top">Sign Up</a>
                 </p>
-
-                <p id="loginMessage"></p>
-
-            </div>
+                <p>
+                    <a href="home.html" target="_top">&larr; Back to Home</a>
+                </p>
+            </form>
         </div>
     </div>
 
     <script src="/frontend/js/config.js"></script>
     <script>
-        async function doLogin() {
-            const userId = document.getElementById("user_id").value.trim();
-            const password = document.getElementById("password").value;
-            const message = document.getElementById("loginMessage");
-            const btn = document.getElementById("loginBtn");
+        (function () {
+            "use strict";
+            var form = document.getElementById("loginForm");
+            var message = document.getElementById("loginMessage");
+            var btn = document.getElementById("loginBtn");
+            var params = new URLSearchParams(window.location.search);
 
-            if (!userId || !password) {
-                message.textContent = "Please enter username and password.";
-                return;
+            function showMsg(text, kind) {
+                message.textContent = text;
+                message.className = "auth-msg" + (kind ? " " + kind : "");
             }
 
-            const params = new URLSearchParams(window.location.search);
-            const next = window.CG_CONFIG.safeNext(
-                params.get("next"),
-                "/frontend/Progress-Dashboard.html"
-            );
+            if (params.get("registered") === "1") {
+                showMsg("Account created! Please sign in with your new credentials.", "ok");
+                var preUser = params.get("user");
+                if (preUser) document.getElementById("user_id").value = preUser;
+            }
 
-            btn.disabled = true;
-            message.textContent = "Signing in...";
+            async function doLogin(e) {
+                if (e) e.preventDefault();
+                var identifier = document.getElementById("user_id").value.trim();
+                var password = document.getElementById("password").value;
 
-            try {
-                const response = await fetch(window.CG_CONFIG.apiUrl("/api/admin/login"), {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    credentials: "include",
-                    body: JSON.stringify({ user_id: userId, password: password })
-                });
-
-                const data = await response.json().catch(() => ({}));
-
-                if (response.ok && data.status === "success") {
-                    message.textContent = "Login successful!";
-                    try { localStorage.setItem("userName", data.user_id || userId); } catch (e) { }
-                    if (window.parent !== window && params.get("embed") === "1") {
-                        window.parent.postMessage({
-                            type: "cg-login-success",
-                            next: next
-                        }, window.location.origin);
-                    } else {
-                        window.location.href = next;
-                    }
-                } else {
-                    message.textContent = data.message || "Login failed.";
+                if (!identifier || !password) {
+                    showMsg("Please enter your username/email and password.", "err");
+                    return;
                 }
-            } catch (error) {
-                message.textContent = "Unable to connect to the server.";
-                console.error(error);
-            } finally {
-                btn.disabled = false;
-            }
-        }
 
-        document.getElementById("loginBtn").addEventListener("click", doLogin);
-        document.addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+                var next = window.CG_CONFIG.safeNext(
+                    params.get("next"),
+                    "/frontend/Progress-Dashboard.html"
+                );
+
+                btn.disabled = true;
+                showMsg("Signing in...", "");
+
+                try {
+                    var response = await fetch(window.CG_CONFIG.apiUrl("/api/auth/login"), {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "include",
+                        body: JSON.stringify({ identifier: identifier, password: password })
+                    });
+
+                    var data = await response.json().catch(function () { return {}; });
+
+                    if (response.ok && data.status === "success") {
+                        showMsg("Login successful! Redirecting...", "ok");
+                        try {
+                            localStorage.setItem("userName", (data.user && data.user.full_name) || data.username || identifier);
+                        } catch (err) { }
+                        if (window.parent !== window && params.get("embed") === "1") {
+                            window.parent.postMessage({
+                                type: "cg-login-success",
+                                next: next
+                            }, window.location.origin);
+                        } else {
+                            window.location.href = next;
+                        }
+                    } else {
+                        showMsg(data.message || "Invalid username/email or password.", "err");
+                    }
+                } catch (error) {
+                    showMsg("Unable to connect to the server.", "err");
+                } finally {
+                    btn.disabled = false;
+                }
+            }
+
+            form.addEventListener("submit", doLogin);
+        })();
     </script>
 
 </body>

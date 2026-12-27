@@ -4,231 +4,279 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CareerGenie AI - Progress Dashboard</title>
+    <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/frontend/css/progress.css">
     <link rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 <body>
 
 <header class="navbar">
-    <div class="logo">
-        <i class="fa-solid fa-brain"></i>
+    <a href="home.html" class="logo">
+        <i class="fa-solid fa-robot" aria-hidden="true"></i>
         CareerGenie <span>AI</span>
-    </div>
+    </a>
 
-    <nav>
+    <nav aria-label="Dashboard navigation">
         <a href="home.html">Home</a>
+        <a href="Resume.html">Resume</a>
         <a href="Aptitude.html">Aptitude</a>
-        <a href="Job-Preparation.html">Preparation</a>
-        <a href="Progress-Dashboard.html" class="active">Progress</a>
+        <a href="Coding.html">Coding</a>
+        <a href="Ai-interview.html">AI Interview</a>
+        <a href="Job-Preparation.html">Job Prep</a>
+        <a href="Progress-Dashboard.html" class="active" aria-current="page">Progress</a>
     </nav>
 
-    <div class="profile" id="dashProfile">
-        <i class="fa-solid fa-user-circle"></i>
-        Student
+    <div class="nav-user">
+        <div class="profile" id="dashProfile">
+            <i class="fa-solid fa-user-circle" aria-hidden="true"></i>
+            <span id="dashProfileName">Loading…</span>
+        </div>
+        <button type="button" class="logout-btn" id="dashLogoutBtn">
+            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout
+        </button>
     </div>
 </header>
 
 <main class="container">
 
+    <div id="dashError" class="dash-alert" role="alert" hidden></div>
+
+    <!-- User Account Banner -->
     <section class="welcome">
         <div>
-            <h1>Progress Dashboard</h1>
-            <p>Track your learning journey and improve your skills.</p>
+            <h1>Welcome, <span id="userFullName">Loading…</span></h1>
+            <p>Your personal CareerGenie AI progress powered by live database records.</p>
         </div>
-        <div class="date">
-            <i class="fa-regular fa-calendar"></i>
-            Your Learning Journey
+        <div class="user-meta-card">
+            <div><span class="meta-lbl">Username</span><strong id="userHandle">—</strong></div>
+            <div><span class="meta-lbl">User ID</span><strong id="userIdBadge">—</strong></div>
+            <div><span class="meta-lbl">Member Since</span><strong id="userJoined">—</strong></div>
         </div>
     </section>
 
+    <!-- Top KPI Cards -->
     <section class="stats">
-
         <div class="card">
-            <div class="card-icon"><i class="fa-solid fa-chart-line"></i></div>
+            <div class="card-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></div>
             <h3>Overall Progress</h3>
-            <h2>75%</h2>
-            <div class="progress"><span style="width:75%"></span></div>
-            <p>Keep learning!</p>
+            <h2 id="dashOverallPct">0%</h2>
+            <div class="progress"><span id="dashOverallBar" style="width:0%"></span></div>
+            <p id="dashOverallMeta">Complete modules to build your score.</p>
         </div>
 
         <div class="card">
-            <div class="card-icon"><i class="fa-solid fa-brain"></i></div>
+            <div class="card-icon"><i class="fa-solid fa-brain" aria-hidden="true"></i></div>
             <h3>Aptitude Tests</h3>
-            <h2 id="dashAptitudeCount">12</h2>
-            <p id="dashAptitudeMeta">Tests Completed</p>
+            <h2 id="dashAptitudeCount">0</h2>
+            <p id="dashAptitudeMeta">No tests attempted yet.</p>
         </div>
 
         <div class="card">
-            <div class="card-icon"><i class="fa-solid fa-code"></i></div>
+            <div class="card-icon"><i class="fa-solid fa-code" aria-hidden="true"></i></div>
             <h3>Coding Practice</h3>
-            <h2 id="dashCodingCount">35</h2>
-            <p>Problems Solved</p>
+            <h2 id="dashCodingCount">0</h2>
+            <p id="dashCodingMeta">0 problems attempted</p>
         </div>
 
         <div class="card">
-            <div class="card-icon"><i class="fa-solid fa-microphone"></i></div>
+            <div class="card-icon"><i class="fa-solid fa-microphone" aria-hidden="true"></i></div>
             <h3>AI Interviews</h3>
-            <h2 id="dashInterviewCount">8</h2>
-            <p id="dashInterviewMeta">Interviews Practiced</p>
+            <h2 id="dashInterviewCount">0</h2>
+            <p id="dashInterviewMeta">No interviews completed yet.</p>
         </div>
-
     </section>
 
+    <!-- Learning Progress Bars + Recent Activity -->
     <section class="details">
-
         <div class="panel">
-            <h2><i class="fa-solid fa-chart-pie"></i> Learning Progress</h2>
+            <h2><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Module Readiness</h2>
 
             <div class="skill">
                 <div class="skill-info">
-                    <span>Aptitude Preparation</span>
-                    <span id="dashAptitudePct">80%</span>
+                    <span>Resume ATS Score</span>
+                    <span id="barResumePct">Not uploaded</span>
                 </div>
-                <div class="progress"><span id="dashAptitudeBar" style="width:80%"></span></div>
+                <div class="progress"><span id="barResumeFill" style="width:0%"></span></div>
             </div>
 
             <div class="skill">
                 <div class="skill-info">
-                    <span>Coding Practice</span>
-                    <span>65%</span>
+                    <span>Aptitude Average</span>
+                    <span id="barAptPct">0%</span>
                 </div>
-                <div class="progress"><span style="width:65%"></span></div>
+                <div class="progress"><span id="barAptFill" style="width:0%"></span></div>
             </div>
 
             <div class="skill">
                 <div class="skill-info">
-                    <span>AI Interview</span>
-                    <span id="dashInterviewPct">70%</span>
+                    <span>Coding Pass Rate</span>
+                    <span id="barCodingPct">0%</span>
                 </div>
-                <div class="progress"><span id="dashInterviewBar" style="width:70%"></span></div>
+                <div class="progress"><span id="barCodingFill" style="width:0%"></span></div>
             </div>
 
             <div class="skill">
                 <div class="skill-info">
-                    <span>Resume Analysis</span>
-                    <span>90%</span>
+                    <span>AI Interview Average</span>
+                    <span id="barInterviewPct">0%</span>
                 </div>
-                <div class="progress"><span style="width:90%"></span></div>
+                <div class="progress"><span id="barInterviewFill" style="width:0%"></span></div>
             </div>
         </div>
 
         <div class="panel activity">
-            <h2><i class="fa-solid fa-clock-rotate-left"></i> Recent Activity</h2>
-
-            <div class="activity-item">
-                <i class="fa-solid fa-circle-check"></i>
-                <div>
-                    <h4>Aptitude Test Completed</h4>
-                    <p>Successfully completed a practice test.</p>
-                </div>
-            </div>
-
-            <div class="activity-item">
-                <i class="fa-solid fa-code"></i>
-                <div>
-                    <h4>Coding Practice</h4>
-                    <p>Completed coding questions.</p>
-                </div>
-            </div>
-
-            <div class="activity-item">
-                <i class="fa-solid fa-file-lines"></i>
-                <div>
-                    <h4>Resume Analysis</h4>
-                    <p>Resume analysis completed.</p>
-                </div>
-            </div>
-
-            <div class="activity-item">
-                <i class="fa-solid fa-microphone"></i>
-                <div>
-                    <h4>AI Interview Practice</h4>
-                    <p>Interview session completed.</p>
-                </div>
+            <h2><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Recent Activity</h2>
+            <div id="recentActivityList">
+                <p class="empty-note">Loading your activity…</p>
             </div>
         </div>
-
     </section>
+
+    <!-- Performance Charts -->
+    <section class="charts-grid">
+        <div class="panel">
+            <h2><i class="fa-solid fa-chart-area" aria-hidden="true"></i> Aptitude Performance Over Time</h2>
+            <canvas id="aptitudeChart" width="520" height="220" aria-label="Aptitude score percentage over attempts"></canvas>
+            <p class="empty-note" id="aptitudeChartEmpty" hidden>No aptitude tests yet. <a href="Aptitude.html">Take your first test &rarr;</a></p>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Coding Performance Over Time</h2>
+            <canvas id="codingChart" width="520" height="220" aria-label="Coding submission test pass percentage"></canvas>
+            <p class="empty-note" id="codingChartEmpty" hidden>No coding submissions yet. <a href="Coding.html">Start coding practice &rarr;</a></p>
+        </div>
+    </section>
+
     <!-- Resume Analysis Section -->
-
-<section class="resume-analysis">
-
-    <h2><i class="fa-solid fa-file-circle-check"></i>
-    Resume Analysis</h2>
-
-    <div class="resume-cards">
-
-        <div class="resume-card">
-            <i class="fa-solid fa-chart-simple"></i>
-            <h3>ATS Score</h3>
-            <h1 id="dashAtsScore">85%</h1>
-            <p id="dashAtsMeta">Your resume is ATS friendly.</p>
+    <section class="module-section">
+        <div class="section-head">
+            <h2><i class="fa-solid fa-file-circle-check" aria-hidden="true"></i> Resume Analysis</h2>
+            <a href="Resume.html" class="section-link">Analyze Resume &rarr;</a>
         </div>
-
-        <div class="resume-card">
-            <i class="fa-solid fa-spell-check"></i>
-            <h3>Corrections</h3>
-            <h1>05</h1>
-            <p>Improvements identified in your resume.</p>
+        <div class="three-cards">
+            <div class="metric-card">
+                <i class="fa-solid fa-chart-simple" aria-hidden="true"></i>
+                <h3>Latest ATS Score</h3>
+                <h1 id="dashAtsScore">—</h1>
+                <p id="dashAtsMeta">No resume uploaded yet.</p>
+            </div>
+            <div class="metric-card">
+                <i class="fa-solid fa-award" aria-hidden="true"></i>
+                <h3>Resume Rating</h3>
+                <h1 id="dashResumeRating">—</h1>
+                <p id="dashResumeFile">Upload a PDF/DOCX resume to score it.</p>
+            </div>
+            <div class="metric-card">
+                <i class="fa-solid fa-tags" aria-hidden="true"></i>
+                <h3>Skills Detected</h3>
+                <h1 id="dashResumeSkills">0</h1>
+                <p>Extracted from your latest resume.</p>
+            </div>
         </div>
-
-        <div class="resume-card">
-            <i class="fa-solid fa-lightbulb"></i>
-            <h3>Suggestions</h3>
-            <h1>08</h1>
-            <p>Suggestions to improve your resume.</p>
+        <div class="panel table-panel">
+            <h3>Previous Resume Analyses</h3>
+            <div id="resumeHistoryWrap"></div>
         </div>
+    </section>
 
-    </div>
-
-</section>
-
-<!-- Job Preparation Section -->
-<section class="resume-analysis">
-
-    <h2><i class="fa-solid fa-briefcase"></i>
-    Job Preparation</h2>
-
-    <div class="resume-cards">
-
-        <div class="resume-card">
-            <i class="fa-solid fa-bookmark"></i>
-            <h3>Saved Jobs</h3>
-            <h1 id="dashJpSaved">0</h1>
-            <p><a href="Job-Preparation.html" style="color:#168cff;text-decoration:none;">Open Job Preparation &rarr;</a></p>
+    <!-- AI Interview Progress -->
+    <section class="module-section">
+        <div class="section-head">
+            <h2><i class="fa-solid fa-microphone-lines" aria-hidden="true"></i> AI Interview Progress</h2>
+            <a href="Ai-interview.html" class="section-link">Start Mock Interview &rarr;</a>
         </div>
-
-        <div class="resume-card">
-            <i class="fa-solid fa-paper-plane"></i>
-            <h3>Applied Roles</h3>
-            <h1 id="dashJpApplied">0</h1>
-            <p id="dashJpAppliedMeta">Tracked applications.</p>
+        <div class="charts-grid">
+            <div class="panel">
+                <h3>Latest Interview Breakdown</h3>
+                <div class="mini-scores">
+                    <div><span>Overall</span><strong id="ivOverall">—</strong></div>
+                    <div><span>Technical</span><strong id="ivTechnical">—</strong></div>
+                    <div><span>Communication</span><strong id="ivComm">—</strong></div>
+                    <div><span>Confidence</span><strong id="ivConf">—</strong></div>
+                </div>
+                <canvas id="interviewChart" width="520" height="190" aria-label="Latest interview score breakdown"></canvas>
+                <p class="empty-note" id="interviewChartEmpty" hidden>Complete a mock interview to see your score breakdown. <a href="Ai-interview.html">Start now &rarr;</a></p>
+            </div>
+            <div class="panel table-panel">
+                <h3>Interview History</h3>
+                <div id="interviewHistoryWrap"></div>
+            </div>
         </div>
+    </section>
 
-        <div class="resume-card">
-            <i class="fa-solid fa-bullseye"></i>
-            <h3>Best Skill Match</h3>
-            <h1 id="dashJpBestMatch">--</h1>
-            <p id="dashJpMatchMeta">Run a skill match to track progress.</p>
+    <!-- Coding Summary Details -->
+    <section class="module-section">
+        <div class="section-head">
+            <h2><i class="fa-solid fa-terminal" aria-hidden="true"></i> Coding Progress</h2>
+            <a href="Coding.html" class="section-link">Practice Coding &rarr;</a>
         </div>
+        <div class="three-cards">
+            <div class="metric-card">
+                <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                <h3>Problems Attempted</h3>
+                <h1 id="codeAttempted">0</h1>
+                <p id="codeSubmissions">0 total submissions</p>
+            </div>
+            <div class="metric-card">
+                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                <h3>Problems Solved</h3>
+                <h1 id="codeSolved">0</h1>
+                <p id="codeDiffMeta">Easy: 0 · Medium: 0 · Hard: 0</p>
+            </div>
+            <div class="metric-card">
+                <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+                <h3>Latest Score</h3>
+                <h1 id="codeLatestScore">—</h1>
+                <p id="codeLatestPct">No submissions yet.</p>
+            </div>
+        </div>
+    </section>
 
-    </div>
-
-</section>
+    <!-- Job Preparation Section -->
+    <section class="module-section">
+        <div class="section-head">
+            <h2><i class="fa-solid fa-briefcase" aria-hidden="true"></i> Job Preparation</h2>
+            <a href="Job-Preparation.html" class="section-link">Open Job Preparation &rarr;</a>
+        </div>
+        <div class="three-cards">
+            <div class="metric-card">
+                <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
+                <h3>Saved Jobs</h3>
+                <h1 id="dashJpSaved">0</h1>
+                <p>Tracked opportunities in your account.</p>
+            </div>
+            <div class="metric-card">
+                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                <h3>Applied Roles</h3>
+                <h1 id="dashJpApplied">0</h1>
+                <p>Jobs marked as applied.</p>
+            </div>
+            <div class="metric-card">
+                <i class="fa-solid fa-bullseye" aria-hidden="true"></i>
+                <h3>Best Skill Match</h3>
+                <h1 id="dashJpBestMatch">—</h1>
+                <p id="dashJpMatchMeta">Run a skill match to track progress.</p>
+            </div>
+        </div>
+        <div class="panel table-panel">
+            <h3>Saved Jobs &amp; Application History</h3>
+            <div id="jobAppsWrap"></div>
+        </div>
+    </section>
 
     <section class="goal">
-        <i class="fa-solid fa-bullseye"></i>
+        <i class="fa-solid fa-bullseye" aria-hidden="true"></i>
         <div>
             <h2>Keep Moving Forward!</h2>
-            <p>Every step brings you closer to your dream job.</p>
+            <p>Every test, problem solved, resume update, and mock interview is saved to your personal CareerGenie account.</p>
         </div>
     </section>
 
 </main>
 
 <footer>
-    © 2026 CareerGenie AI | Personalized Job Preparation Platform
+    &copy; 2026 CareerGenie AI | Personalized Job Preparation Platform
 </footer>
 
 <script src="/frontend/js/config.js"></script>

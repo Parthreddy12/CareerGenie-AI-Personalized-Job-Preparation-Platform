@@ -1,4 +1,5 @@
 """Flask blueprint: /api/interview/*  (uses the host app's session / JWT authentication)."""
+import json
 import logging
 import os
 
@@ -10,6 +11,11 @@ from .evaluator import EvaluationError
 from .gemini_client import GeminiError
 from .interview_manager import InterviewError, InterviewManager
 from .storage import make_store
+
+try:
+    import db as cg_db
+except ImportError:
+    from .. import db as cg_db
 
 log = logging.getLogger(__name__)
 bp = Blueprint("interview_agent", __name__, url_prefix="/api/interview")
@@ -46,9 +52,47 @@ def current_user_id():
                 return str(uid)
         except Exception as exc:
             log.info("JWT rejected: %s", exc)
-    if os.getenv("INTERVIEW_ALLOW_DEV_USER", "1") == "1":
+    if os.getenv("INTERVIEW_ALLOW_DEV_USER", "0") == "1":
         return "dev-user"
     return None
+
+
+def _record_interview_score(uid, report):
+    """Save completed interview summary into relational interview_scores table."""
+    int_uid = cg_db.int_user_id(uid)
+    if int_uid is None or not isinstance(report, dict):
+        return
+    scores = report.get("scores") or {}
+    tech = float(scores.get("technical") or 0)
+    comm = float(scores.get("communication") or 0)
+    rel = float(scores.get("relevance") or 0)
+    # Derive confidence honestly from evaluated communication + relevance dimensions (no fake numbers).
+    conf = round((comm + rel) / 2.0, 1)
+    overall = float(scores.get("overall") or 0)
+    feedback = json.dumps({
+        "summary": str(report.get("summary") or "")[:1000],
+        "strengths": list(report.get("strengths") or [])[:6],
+        "weaknesses": list(report.get("weaknesses") or [])[:6],
+        "recommendations": list(report.get("recommendations") or [])[:6],
+        "topics": report.get("topics") or {},
+    })
+    try:
+        with cg_db.get_conn() as conn:
+            cg_db.execute(
+                conn,
+                "INSERT INTO interview_scores "
+                "(user_id, interview_type, role, technical_score, communication_score, "
+                "confidence_score, overall_score, feedback) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    int_uid,
+                    str(report.get("interview_type") or "adaptive")[:30],
+                    str(report.get("role") or "")[:120],
+                    tech, comm, conf, overall, feedback,
+                ),
+            )
+    except Exception:
+        log.exception("Failed to record interview_scores row for user %s", uid)
 
 
 def _guard(fn):
@@ -83,7 +127,7 @@ def health():
         storage=manager().store.kind,
         gemini_configured=bool((os.getenv("GEMINI_API_KEY") or "").strip()),
         model=CFG.gemini_model,
-        auth_required=os.getenv("INTERVIEW_ALLOW_DEV_USER", "1") != "1",
+        auth_required=os.getenv("INTERVIEW_ALLOW_DEV_USER", "0") != "1",
         limits={"min": CFG.min_questions, "max": CFG.max_questions},
     )
 
@@ -152,17 +196,58 @@ def state(uid, sid):
 @_guard
 def answer(uid, sid):
     d = request.get_json(silent=True) or {}
-    return jsonify(
-        manager().submit_answer(
-            sid, uid, d.get("answer"), d.get("input_mode", "voice"), d.get("question_index")
-        )
+    resp = manager().submit_answer(
+        sid, uid, d.get("answer"), d.get("input_mode", "voice"), d.get("question_index")
     )
+    if resp.get("finished") and resp.get("report"):
+        _record_interview_score(uid, resp["report"])
+    return jsonify(resp)
 
 
 @bp.post("/<sid>/end")
 @_guard
 def end(uid, sid):
-    return jsonify(manager().end(sid, uid))
+    resp = manager().end(sid, uid)
+    if resp.get("report"):
+        _record_interview_score(uid, resp["report"])
+    return jsonify(resp)
+
+
+@bp.get("/scores")
+@_guard
+def scores(uid):
+    int_uid = cg_db.int_user_id(uid)
+    if int_uid is None:
+        return jsonify(scores=[])
+    with cg_db.get_conn() as conn:
+        rows = cg_db.execute(
+            conn,
+            "SELECT id, interview_type, role, technical_score, communication_score, "
+            "confidence_score, overall_score, feedback, interview_date "
+            "FROM interview_scores WHERE user_id = ? ORDER BY interview_date DESC, id DESC LIMIT 30",
+            (int_uid,),
+            fetch="all",
+        )
+    out = []
+    for r in rows:
+        fb_raw = r.get("feedback") or ""
+        try:
+            fb = json.loads(fb_raw) if fb_raw.strip().startswith("{") else {"summary": fb_raw}
+        except Exception:
+            fb = {"summary": fb_raw}
+        dt = r.get("interview_date")
+        out.append({
+            "id": int(r["id"]),
+            "interview_type": r["interview_type"],
+            "role": r.get("role") or "",
+            "technical_score": float(r["technical_score"]),
+            "communication_score": float(r["communication_score"]),
+            "confidence_score": float(r["confidence_score"]),
+            "overall_score": float(r["overall_score"]),
+            "feedback": fb,
+            "interview_date": dt.isoformat() if hasattr(dt, "isoformat") else str(dt or ""),
+        })
+    return jsonify(scores=out)
 
 
 @bp.get("/<sid>/report")

@@ -11,12 +11,18 @@ Flask Blueprint with the resume APIs.
 """
 
 import io
+import json
 import logging
 import os
 import uuid
 
 from flask import Blueprint, current_app, jsonify, request, send_file
 from werkzeug.utils import secure_filename
+
+try:
+    import db as cg_db
+except ImportError:
+    from .. import db as cg_db
 
 from services.ats_analyzer import analyze
 from services.gemini_resume_analyzer import analyze_with_gemini, build_fallback_improvements
@@ -39,7 +45,14 @@ def _allowed(filename):
 
 
 def _get_verified_user_id():
-    """Return the authenticated user id from server-side session/JWT (or dev-user in dev mode)."""
+    """Return the authenticated users.id string from server-side session/JWT."""
+    try:
+        from auth_routes import current_authenticated_user_id
+        uid = current_authenticated_user_id()
+        if uid:
+            return uid
+    except Exception:
+        pass
     try:
         from interview_agent.routes import current_user_id
         return current_user_id()
@@ -50,9 +63,10 @@ def _get_verified_user_id():
 
 
 def _save_resume_for_user(uid, original_name, info, analysis, jobs):
-    """Persist parsed resume context in the unified store (never fails the analysis response)."""
+    """Persist parsed resume context + history row in resume_analysis."""
     if not uid:
         return False
+    saved_any = False
     try:
         from interview_agent.routes import manager
         manager().store.save_resume(
@@ -72,10 +86,37 @@ def _save_resume_for_user(uid, original_name, info, analysis, jobs):
                 "recommended_roles": [j.get("title", "") for j in (jobs or []) if j.get("title")],
             },
         )
-        return True
+        saved_any = True
     except Exception:
         log.exception("Failed to save parsed resume context for user %s", uid)
-        return False
+
+    int_uid = cg_db.int_user_id(uid)
+    if int_uid is not None:
+        try:
+            feedback_payload = json.dumps({
+                "evaluation": analysis.get("evaluation", ""),
+                "strengths": list(analysis.get("strengths") or [])[:6],
+                "missing": list(analysis.get("missing") or [])[:6],
+                "skills_count": len(info.get("skills") or []),
+                "recommended_roles": [j.get("title", "") for j in (jobs or []) if j.get("title")][:5],
+            })
+            with cg_db.get_conn() as conn:
+                cg_db.execute(
+                    conn,
+                    "INSERT INTO resume_analysis (user_id, resume_filename, ats_score, resume_rating, analysis_feedback) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (
+                        int_uid,
+                        original_name[:255],
+                        int(round(float(analysis.get("score") or 0))),
+                        str(analysis.get("rating") or "")[:40],
+                        feedback_payload,
+                    ),
+                )
+            saved_any = True
+        except Exception:
+            log.exception("Failed to insert resume_analysis history row for user %s", uid)
+    return saved_any
 
 
 def _merge_skills_analysis(info, jobs, ai_result):
@@ -126,6 +167,9 @@ def _merge_skills_analysis(info, jobs, ai_result):
 @resume_bp.route("/api/upload-resume", methods=["POST"])
 @resume_bp.route("/api/analyze-resume", methods=["POST"])
 def upload_and_analyze():
+    uid = _get_verified_user_id()
+    if not uid:
+        return _error("Please log in to analyze your resume.", 401)
     # 1. Validate the request ------------------------------------------------
     if "resume" not in request.files:
         return _error("No resume file received.")
@@ -193,7 +237,6 @@ def upload_and_analyze():
     skills_analysis = _merge_skills_analysis(info, jobs, ai_result)
 
     # 4. Persist parsed context for the user profile (AI Interview & Dashboard)
-    uid = _get_verified_user_id()
     saved_to_profile = _save_resume_for_user(uid, original_name, info, analysis, jobs)
 
     # 5. Return structured JSON ---------------------------------------------
@@ -239,6 +282,8 @@ def upload_and_analyze():
 @resume_bp.route("/api/resume/report-pdf", methods=["POST"])
 def download_report_pdf():
     """Generate and return a downloadable PDF analysis report."""
+    if not _get_verified_user_id():
+        return _error("Please log in to download your resume report.", 401)
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict) or not isinstance(payload.get("analysis"), dict):
         return _error("Please analyze a resume first before downloading the report.", 400)
@@ -287,3 +332,46 @@ def latest_resume():
             "updated_at": rec["updated_at"],
         },
     }), 200
+
+
+@resume_bp.route("/api/resume/history", methods=["GET"])
+def resume_history():
+    """Return all previous resume_analysis records for the authenticated user."""
+    uid = _get_verified_user_id()
+    int_uid = cg_db.int_user_id(uid)
+    if not uid:
+        return _error("Please log in to view your resume history.", 401)
+    if int_uid is None:
+        return jsonify({"status": "success", "history": []}), 200
+    try:
+        with cg_db.get_conn() as conn:
+            rows = cg_db.execute(
+                conn,
+                "SELECT id, resume_filename, ats_score, resume_rating, analysis_feedback, uploaded_at "
+                "FROM resume_analysis WHERE user_id = ? ORDER BY uploaded_at DESC, id DESC LIMIT 30",
+                (int_uid,),
+                fetch="all",
+            )
+    except Exception:
+        log.exception("Failed to read resume_analysis history for user %s", uid)
+        return _error("Could not load resume history.", 500)
+
+    history = []
+    for r in rows:
+        fb_raw = r.get("analysis_feedback") or ""
+        try:
+            fb = json.loads(fb_raw) if fb_raw.strip().startswith("{") else {"evaluation": fb_raw}
+        except Exception:
+            fb = {"evaluation": fb_raw}
+        ts = r.get("uploaded_at")
+        history.append({
+            "id": int(r["id"]),
+            "resume_filename": r["resume_filename"],
+            "ats_score": int(r["ats_score"]),
+            "resume_rating": r["resume_rating"] or "",
+            "feedback": fb,
+            "uploaded_at": ts.isoformat() if hasattr(ts, "isoformat") else str(ts or ""),
+        })
+    resp = jsonify({"status": "success", "history": history})
+    resp.headers["Cache-Control"] = "no-store"
+    return resp, 200

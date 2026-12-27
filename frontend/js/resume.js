@@ -457,6 +457,10 @@
         var xhr = new XMLHttpRequest();
         xhr.open("POST", CFG.apiUrl("/api/upload-resume"), true);
         xhr.withCredentials = true;
+        var csrfTok = (CFG.getCsrfToken && CFG.getCsrfToken()) || "";
+        if (csrfTok) {
+            xhr.setRequestHeader("X-CSRF-Token", csrfTok);
+        }
 
         xhr.upload.onprogress = function (e) {
             if (!e.lengthComputable) return;
@@ -487,6 +491,10 @@
             if (xhr.status >= 200 && xhr.status < 300 && data && data.status === "success") {
                 setStatus(data.message || "Resume analyzed successfully!", "ok");
                 renderAll(data);
+            } else if (xhr.status === 401) {
+                resetCircle();
+                setStatus("Session expired. Redirecting to login...", "error");
+                window.location.href = CFG.loginUrl("/frontend/Resume.html");
             } else {
                 resetCircle();
                 var errMsg = (data && data.message) || ("Server error (HTTP " + xhr.status + "). Please try again.");
@@ -573,6 +581,7 @@
     document.addEventListener("DOMContentLoaded", function () {
         resetCircle();
         checkAiConfig();
+        if (CFG.ensureCsrfToken) CFG.ensureCsrfToken();
 
         var input = byId("resumeFile");
         var dropZone = byId("dropZone");

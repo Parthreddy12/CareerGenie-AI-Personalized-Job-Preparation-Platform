@@ -1,21 +1,10 @@
 """CareerGenie AI - Job Preparation module (Flask blueprint).
 
-Integrates the Job Preparation service directly into the unified Flask app,
-reusing CareerGenie's authentication system and existing SQLite/MySQL database.
-
-Endpoints:
-  GET    /job-preparation              -> redirects to /frontend/Job-Preparation.html
-  GET    /frontend/JobPreparation.html -> redirects to /frontend/Job-Preparation.html
-  GET    /api/jobprep/health           -> public module diagnostics (no secrets)
-  GET    /api/jobprep/companies        -> public target employer list
-  GET    /api/jobprep/jobs             -> public job listings (?refresh=1 optional)
-  GET    /api/jobprep/profile          -> saved preferences + latest resume skills (auth-aware)
-  PUT    /api/jobprep/profile          -> save Job Preparation preferences (auth-aware)
-  POST   /api/jobprep/recommend        -> rank jobs by skill match & record history (auth-aware)
-  GET    /api/jobprep/saved            -> list saved/applied jobs for current user (auth-aware)
-  POST   /api/jobprep/saved            -> save or mark a job as applied (auth-aware)
-  DELETE /api/jobprep/saved/<job_id>   -> remove a saved job for current user (auth-aware)
-  GET    /api/jobprep/history          -> recent skill-match history for current user (auth-aware)
+Integrates Job Preparation directly into the unified Flask app, reusing
+CareerGenie's single `users.id` authentication and relational database tables:
+  - `job_applications` (saved & applied jobs, FK -> users.id)
+  - `jobprep_profiles` (user skills & role preferences)
+  - `jobprep_match_history` (past skill-match searches)
 """
 from contextlib import contextmanager
 import json
@@ -45,27 +34,6 @@ SCHEMA_STATEMENTS = [
         preferred_role VARCHAR(120) NOT NULL DEFAULT '',
         preferred_location VARCHAR(120) NOT NULL DEFAULT '',
         updated_at DOUBLE NOT NULL
-    )""",
-    """CREATE TABLE IF NOT EXISTS jobprep_saved_jobs (
-        id VARCHAR(32) PRIMARY KEY,
-        user_id VARCHAR(64) NOT NULL,
-        job_id VARCHAR(128) NOT NULL,
-        title VARCHAR(255) NOT NULL,
-        company VARCHAR(120) NOT NULL,
-        location VARCHAR(160) NOT NULL,
-        job_type VARCHAR(40) NOT NULL DEFAULT '',
-        work_mode VARCHAR(40) NOT NULL DEFAULT '',
-        experience VARCHAR(40) NOT NULL DEFAULT '',
-        salary VARCHAR(80) NOT NULL DEFAULT '',
-        url TEXT NOT NULL,
-        skills_json TEXT NOT NULL,
-        description TEXT NOT NULL,
-        status VARCHAR(20) NOT NULL DEFAULT 'saved',
-        notes TEXT NOT NULL,
-        is_sample TINYINT NOT NULL DEFAULT 0,
-        created_at DOUBLE NOT NULL,
-        updated_at DOUBLE NOT NULL,
-        UNIQUE (user_id, job_id)
     )""",
     """CREATE TABLE IF NOT EXISTS jobprep_match_history (
         id VARCHAR(32) PRIMARY KEY,
@@ -128,6 +96,14 @@ def _require_user():
     if not uid:
         return None
     return str(uid)
+
+
+def _int_uid(uid):
+    try:
+        val = int(str(uid).strip())
+        return val if val > 0 else None
+    except (TypeError, ValueError):
+        return None
 
 
 def _json_body():
@@ -235,63 +211,101 @@ def _upsert_profile(conn, uid, skills, education, exp_years, role, location):
     }
 
 
-def _row_to_saved_job(row):
+def _ts_str(val):
+    if val is None:
+        return ""
+    return val.isoformat() if hasattr(val, "isoformat") else str(val)
+
+
+def _row_to_application(row):
     return {
-        "id": row["job_id"],
-        "record_id": row["id"],
-        "title": row["title"],
-        "company": row["company"],
-        "location": row["location"],
+        "id": row["external_job_id"],
+        "record_id": int(row["id"]),
+        "title": row["job_title"],
+        "company": row["company_name"],
+        "location": row["job_location"],
         "type": row["job_type"] or "Not stated",
         "mode": row["work_mode"] or "Not stated",
         "experience": row["experience"] or "Not stated",
         "salary": row["salary"] or "Not published",
-        "url": row["url"] or "",
+        "url": row["job_url"] or "",
         "skills": json.loads(row.get("skills_json") or "[]"),
         "description": row["description"] or "",
         "deadline": "Not published",
-        "status": row["status"] or "saved",
+        "status": row["application_status"] or "saved",
         "notes": row["notes"] or "",
         "sample": bool(row.get("is_sample")),
-        "created_at": row["created_at"],
-        "updated_at": row["updated_at"],
+        "applied_at": _ts_str(row.get("applied_at")),
+        "updated_at": _ts_str(row.get("updated_at")),
     }
 
 
 def get_summary(conn, user_id):
     """Aggregate Job Preparation progress for the authenticated user's dashboard."""
-    uid = str(user_id)
-    saved_rows, _ = _run(
-        conn,
-        "SELECT job_id, title, company, status, updated_at FROM jobprep_saved_jobs "
-        "WHERE user_id = ? ORDER BY updated_at DESC",
-        (uid,),
-    )
+    uid_str = str(user_id)
+    uid_int = _int_uid(user_id)
+    saved_rows = []
+    if uid_int is not None:
+        saved_rows, _ = _run(
+            conn,
+            "SELECT id, external_job_id, job_title, company_name, job_location, job_type, "
+            "application_status, job_url, applied_at, updated_at "
+            "FROM job_applications WHERE user_id = ? ORDER BY updated_at DESC, id DESC",
+            (uid_int,),
+        )
     hist_rows, _ = _run(
         conn,
-        "SELECT top_match_score, matches_count, created_at FROM jobprep_match_history "
+        "SELECT id, preferred_role, preferred_location, top_match_title, top_match_score, "
+        "matches_count, is_sample, created_at FROM jobprep_match_history "
         "WHERE user_id = ? ORDER BY created_at DESC LIMIT 20",
-        (uid,),
+        (uid_str,),
     )
     saved_count = len(saved_rows)
-    applied_count = sum(1 for r in saved_rows if r.get("status") == "applied")
+    applied_count = sum(1 for r in saved_rows if r.get("application_status") == "applied")
     scores = [int(r["top_match_score"]) for r in hist_rows if r.get("top_match_score") is not None]
+    applications = [
+        {
+            "id": r["external_job_id"],
+            "record_id": int(r["id"]),
+            "title": r["job_title"],
+            "company": r["company_name"],
+            "location": r["job_location"],
+            "type": r["job_type"],
+            "status": r["application_status"],
+            "url": r["job_url"],
+            "applied_at": _ts_str(r.get("applied_at")),
+            "updated_at": _ts_str(r.get("updated_at")),
+        }
+        for r in saved_rows
+    ]
     return {
         "saved_jobs": saved_count,
         "applied_jobs": applied_count,
         "match_runs": len(hist_rows),
         "best_match_score": max(scores) if scores else None,
-        "recent_saved": [
+        "recent_saved": applications[:5],
+        "applications": applications[:20],
+        "recent_matches": [
             {
-                "id": r["job_id"],
-                "title": r["title"],
-                "company": r["company"],
-                "status": r["status"],
-                "updated_at": r["updated_at"],
+                "id": r["id"],
+                "role": r.get("preferred_role") or "",
+                "location": r.get("preferred_location") or "",
+                "top_match_title": r.get("top_match_title") or "",
+                "top_match_score": r.get("top_match_score"),
+                "matches_count": int(r.get("matches_count") or 0),
+                "sample": bool(r.get("is_sample")),
+                "created_at": r.get("created_at"),
             }
-            for r in saved_rows[:5]
+            for r in hist_rows[:10]
         ],
     }
+
+
+def _auth_required():
+    return (
+        os.getenv("JOBPREP_AUTH_MODE", "session").strip().lower() == "session"
+        or os.getenv("INTERVIEW_ALLOW_DEV_USER", "0") != "1"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -308,13 +322,11 @@ def legacy_jobprep_filename():
 
 
 # ---------------------------------------------------------------------------
-# Public catalog & diagnostics
+# Diagnostics & Job Catalog
 # ---------------------------------------------------------------------------
 @bp.get("/api/jobprep/health")
 def health():
     app_id, app_key, country = js._env_credentials()
-    auth_mode = os.getenv("JOBPREP_AUTH_MODE", "dev").strip().lower()
-    auth_required = auth_mode == "session" or os.getenv("INTERVIEW_ALLOW_DEV_USER", "1") != "1"
     storage_kind = current_app.extensions["jobprep"].get("storage_kind", "sqlite")
     return _no_store(jsonify({
         "ok": True,
@@ -323,23 +335,27 @@ def health():
         "country": country,
         "companies_count": len(js.COMPANIES),
         "cache": js.cache_info(),
-        "auth_required": auth_required,
+        "auth_required": _auth_required(),
     }))
 
 
 @bp.get("/api/jobprep/companies")
 def companies():
+    if _auth_required() and not _require_user():
+        return _error("Please log in to view target companies.", 401)
     return jsonify(js.public_companies())
 
 
 @bp.get("/api/jobprep/jobs")
 def jobs():
+    if _auth_required() and not _require_user():
+        return _error("Please log in to browse job listings.", 401)
     refresh = request.args.get("refresh", "").strip().lower() in ("1", "true", "yes")
     return _no_store(jsonify(js.get_jobs(refresh=refresh)))
 
 
 # ---------------------------------------------------------------------------
-# Auth-aware user profile, recommendations, saved jobs & match history
+# Authenticated user profile, recommendations, job_applications & match history
 # ---------------------------------------------------------------------------
 @bp.get("/api/jobprep/profile")
 def get_profile():
@@ -444,7 +460,6 @@ def recommend():
     except (ValueError, TypeError):
         return _error("Experience must be a non-negative number.", 400)
 
-    # Persist preferences (when requested) and match history safely in DB.
     save_prefs = bool(payload.get("save_profile", False))
     record_history = payload.get("record_history", True) is not False
     if save_prefs or record_history:
@@ -474,39 +489,47 @@ def recommend():
 
 
 @bp.get("/api/jobprep/saved")
+@bp.get("/api/jobprep/applications")
 def list_saved():
     uid = _require_user()
     if not uid:
         return _error("Please log in to view your saved jobs.", 401)
+    uid_int = _int_uid(uid)
+    if uid_int is None:
+        return _no_store(jsonify({"status": "success", "jobs": []}))
     try:
         with _db() as conn:
             rows, _ = _run(
                 conn,
-                "SELECT * FROM jobprep_saved_jobs WHERE user_id = ? ORDER BY updated_at DESC",
-                (uid,),
+                "SELECT * FROM job_applications WHERE user_id = ? ORDER BY updated_at DESC, id DESC",
+                (uid_int,),
             )
     except Exception:
-        log.exception("Failed to list saved jobs for user %s", uid)
+        log.exception("Failed to list job_applications for user %s", uid)
         return _error("Could not load saved jobs.", 500)
-    return _no_store(jsonify({"status": "success", "jobs": [_row_to_saved_job(r) for r in rows]}))
+    return _no_store(jsonify({"status": "success", "jobs": [_row_to_application(r) for r in rows]}))
 
 
 @bp.post("/api/jobprep/saved")
+@bp.post("/api/jobprep/applications")
 def save_job():
     uid = _require_user()
     if not uid:
         return _error("Please log in to save jobs.", 401)
+    uid_int = _int_uid(uid)
+    if uid_int is None:
+        return _error("Please log in with a registered CareerGenie account to save jobs.", 401)
     payload, err = _json_body()
     if err:
         return err
 
     job_id = str(payload.get("id") or payload.get("job_id") or "").strip()[:128]
-    title = str(payload.get("title") or "").strip()[:255]
-    company = str(payload.get("company") or "").strip()[:120]
+    title = str(payload.get("title") or payload.get("job_title") or "").strip()[:255]
+    company = str(payload.get("company") or payload.get("company_name") or "").strip()[:120]
     if not job_id or not title or not company:
         return _error("Job id, title, and company are required.", 400)
 
-    status = str(payload.get("status") or "saved").strip().lower()
+    status = str(payload.get("status") or payload.get("application_status") or "saved").strip().lower()
     if status not in ALLOWED_SAVED_STATUSES:
         return _error("Status must be 'saved' or 'applied'.", 400)
 
@@ -515,66 +538,83 @@ def save_job():
     if skills is None:
         skills = []
 
-    location = str(payload.get("location") or "India").strip()[:160]
-    job_type = str(payload.get("type") or "Not stated").strip()[:40]
+    location = str(payload.get("location") or payload.get("job_location") or "India").strip()[:160]
+    job_type = str(payload.get("type") or payload.get("job_type") or "Not stated").strip()[:40]
     work_mode = str(payload.get("mode") or "Not stated").strip()[:40]
     experience = str(payload.get("experience") or "Not stated").strip()[:40]
     salary = str(payload.get("salary") or "Not published").strip()[:80]
-    url = _safe_url(payload.get("url"))
+    url = _safe_url(payload.get("url") or payload.get("job_url"))
     description = str(payload.get("description") or "").strip()[:4000]
     notes = str(payload.get("notes") or "").strip()[:1000]
     is_sample = 1 if payload.get("sample") else 0
-    now = time.time()
 
     try:
         with _db() as conn:
             existing, _ = _run(
                 conn,
-                "SELECT * FROM jobprep_saved_jobs WHERE user_id = ? AND job_id = ?",
-                (uid, job_id),
+                "SELECT id FROM job_applications WHERE user_id = ? AND external_job_id = ?",
+                (uid_int, job_id),
             )
             if existing:
-                rec_id = existing[0]["id"]
-                _run(
-                    conn,
-                    "UPDATE jobprep_saved_jobs SET title=?, company=?, location=?, job_type=?, "
-                    "work_mode=?, experience=?, salary=?, url=?, skills_json=?, description=?, "
-                    "status=?, notes=?, is_sample=?, updated_at=? WHERE user_id=? AND job_id=?",
-                    (
-                        title, company, location, job_type, work_mode, experience, salary, url,
-                        json.dumps(skills), description, status, notes, is_sample, now, uid, job_id,
-                    ),
-                )
+                if isinstance(conn, sqlite3.Connection):
+                    _run(
+                        conn,
+                        "UPDATE job_applications SET company_name=?, job_title=?, job_location=?, "
+                        "job_type=?, work_mode=?, experience=?, salary=?, application_status=?, "
+                        "job_url=?, skills_json=?, description=?, notes=?, is_sample=?, "
+                        "updated_at=datetime('now') WHERE user_id=? AND external_job_id=?",
+                        (
+                            company, title, location, job_type, work_mode, experience, salary,
+                            status, url, json.dumps(skills), description, notes, is_sample, uid_int, job_id,
+                        ),
+                    )
+                else:
+                    _run(
+                        conn,
+                        "UPDATE job_applications SET company_name=?, job_title=?, job_location=?, "
+                        "job_type=?, work_mode=?, experience=?, salary=?, application_status=?, "
+                        "job_url=?, skills_json=?, description=?, notes=?, is_sample=?, "
+                        "updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND external_job_id=?",
+                        (
+                            company, title, location, job_type, work_mode, experience, salary,
+                            status, url, json.dumps(skills), description, notes, is_sample, uid_int, job_id,
+                        ),
+                    )
             else:
-                rec_id = uuid.uuid4().hex
                 _run(
                     conn,
-                    "INSERT INTO jobprep_saved_jobs "
-                    "(id, user_id, job_id, title, company, location, job_type, work_mode, experience, "
-                    "salary, url, skills_json, description, status, notes, is_sample, created_at, updated_at) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    "INSERT INTO job_applications "
+                    "(user_id, external_job_id, company_name, job_title, job_location, job_type, "
+                    "work_mode, experience, salary, application_status, job_url, skills_json, "
+                    "description, notes, is_sample) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (
-                        rec_id, uid, job_id, title, company, location, job_type, work_mode, experience,
-                        salary, url, json.dumps(skills), description, status, notes, is_sample, now, now,
+                        uid_int, job_id, company, title, location, job_type,
+                        work_mode, experience, salary, status, url, json.dumps(skills),
+                        description, notes, is_sample,
                     ),
                 )
             rows, _ = _run(
                 conn,
-                "SELECT * FROM jobprep_saved_jobs WHERE user_id = ? AND job_id = ?",
-                (uid, job_id),
+                "SELECT * FROM job_applications WHERE user_id = ? AND external_job_id = ?",
+                (uid_int, job_id),
             )
     except Exception:
-        log.exception("Failed to save job %s for user %s", job_id, uid)
+        log.exception("Failed to save job application %s for user %s", job_id, uid)
         return _error("Could not save job.", 500)
 
-    return _no_store(jsonify({"status": "success", "job": _row_to_saved_job(rows[0])})), 200
+    return _no_store(jsonify({"status": "success", "job": _row_to_application(rows[0])})), 200
 
 
 @bp.delete("/api/jobprep/saved/<path:job_id>")
+@bp.delete("/api/jobprep/applications/<path:job_id>")
 def delete_saved(job_id):
     uid = _require_user()
     if not uid:
         return _error("Please log in to remove saved jobs.", 401)
+    uid_int = _int_uid(uid)
+    if uid_int is None:
+        return _error("Saved job not found.", 404)
     clean_id = job_id.strip()[:128]
     if not clean_id:
         return _error("Invalid job id.", 400)
@@ -582,11 +622,11 @@ def delete_saved(job_id):
         with _db() as conn:
             _, count = _run(
                 conn,
-                "DELETE FROM jobprep_saved_jobs WHERE user_id = ? AND job_id = ?",
-                (uid, clean_id),
+                "DELETE FROM job_applications WHERE user_id = ? AND external_job_id = ?",
+                (uid_int, clean_id),
             )
     except Exception:
-        log.exception("Failed to delete saved job %s for user %s", clean_id, uid)
+        log.exception("Failed to delete job application %s for user %s", clean_id, uid)
         return _error("Could not remove saved job.", 500)
     if not count:
         return _error("Saved job not found.", 404)
@@ -629,7 +669,7 @@ def match_history():
 
 
 def init_jobprep(app, db_factory, user_id_fn, get_resume_fn=None, storage_kind="sqlite"):
-    """Register the Job Preparation blueprint and create missing tables idempotently."""
+    """Register the Job Preparation blueprint and create supporting tables idempotently."""
     conn = db_factory()
     try:
         for stmt in SCHEMA_STATEMENTS:

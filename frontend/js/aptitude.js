@@ -7,10 +7,7 @@
     "Resume Analysis": "Resume.html",
     "Coding Practice": "Coding.html",
     "AI Interview": "Ai-interview.html",
-<<<<<<< HEAD
     "Job Preparation": "Job-Preparation.html",
-=======
->>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
     "Progress Dashboard": "Progress-Dashboard.html",
   };
   const LOGIN_PAGE = "Login.html?next=/frontend/Aptitude.html";

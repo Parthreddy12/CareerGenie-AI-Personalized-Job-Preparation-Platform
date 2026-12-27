@@ -221,6 +221,29 @@ def _finish(conn, row, answers=None, marked=None):
             (row["answers"], row["marked"], now, row["time_taken"], graded["total"],
              graded["correct"], graded["percentage"], row["id"]))
         if changed == 1:
+            try:
+                int_uid = int(str(row["user_id"]).strip())
+            except (TypeError, ValueError):
+                int_uid = None
+            if int_uid is not None and int_uid > 0:
+                try:
+                    _run(
+                        conn,
+                        "INSERT INTO aptitude_scores "
+                        "(user_id, total_questions, correct_answers, score, percentage, category, difficulty) "
+                        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                        (
+                            int_uid,
+                            graded["total"],
+                            graded["correct"],
+                            float(graded["score"]),
+                            float(graded["percentage"]),
+                            str(row.get("category") or "mixed")[:32],
+                            str(row.get("difficulty") or "easy")[:16],
+                        ),
+                    )
+                except Exception:
+                    current_app.logger.exception("Failed to record aptitude_scores history row")
             return graded
         conn.commit()   # end the transaction so MySQL shows the winning request's row
         row = _load(conn, row["id"], row["user_id"])
@@ -332,6 +355,37 @@ def submit(attempt_id):
         answers, marked = _clean(data, json.loads(row["question_ids"]))
         result = _finish(conn, row, answers, marked)
     return jsonify(result=result)
+
+
+@bp.get("/scores")
+def scores_history():
+    """Return relational aptitude_scores history for the logged-in user."""
+    uid = _user()
+    try:
+        int_uid = int(str(uid).strip())
+    except (TypeError, ValueError):
+        return jsonify(scores=[])
+    with _db() as conn:
+        rows, _ = _run(
+            conn,
+            "SELECT id, total_questions, correct_answers, score, percentage, category, difficulty, test_date "
+            "FROM aptitude_scores WHERE user_id = ? ORDER BY test_date DESC, id DESC LIMIT 30",
+            (int_uid,),
+        )
+    out = []
+    for r in rows:
+        td = r.get("test_date")
+        out.append({
+            "id": int(r["id"]),
+            "total_questions": int(r["total_questions"]),
+            "correct_answers": int(r["correct_answers"]),
+            "score": float(r["score"]),
+            "percentage": float(r["percentage"]),
+            "category": r.get("category") or "mixed",
+            "difficulty": r.get("difficulty") or "easy",
+            "test_date": td.isoformat() if hasattr(td, "isoformat") else str(td or ""),
+        })
+    return jsonify(scores=out)
 
 
 @bp.errorhandler(ApiError)

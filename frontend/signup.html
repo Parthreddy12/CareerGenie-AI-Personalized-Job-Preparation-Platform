@@ -3,20 +3,126 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>sign page</title>
+    <title>CareerGenie AI - Sign Up</title>
+    <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/frontend/css/signup.css">
+    <style>
+        .signup { max-width: 92vw; }
+        .auth-title { text-align: center; color: #0f172a; margin-bottom: 6px; font-size: 24px; }
+        .auth-sub { text-align: center; color: #475569; font-size: 13px; margin-bottom: 14px; }
+        .auth-msg { min-height: 20px; margin-top: 12px; font-size: 14px; text-align: center; border-radius: 6px; padding: 0; }
+        .auth-msg.err { color: #b91c1c; background: #fee2e2; padding: 8px 10px; border: 1px solid #fca5a5; }
+        .auth-msg.ok { color: #166534; background: #dcfce7; padding: 8px 10px; border: 1px solid #86efac; }
+        .signup label { display: block; font-size: 12px; color: #334155; font-weight: 600; margin-top: 8px; }
+        .signup input { margin: 4px 0 6px; color: #0f172a; background: #fff; }
+        .signup button:disabled { opacity: 0.65; cursor: not-allowed; }
+        .pw-hint { font-size: 11px; color: #64748b; margin-top: -2px; }
+    </style>
 </head>
 <body>
-        <div class="signup">
-            <div class="form">
-                <input type="text" placeholder="Username">
-                <input type="email" placeholder="Email">
-                <input type="password" placeholder="Password">
-                <input type="password" placeholder="Confirm password">
-                <a href="forgot.html">Forgot Password?</a>
-                <button>Create Account </button>
-                <p> Already have an account?<a href="Login.html" >Sign in</a></p>
-            </div>
-        </div>
+    <div class="signup">
+        <form class="form" id="signupForm" novalidate>
+            <h2 class="auth-title">Create Account</h2>
+            <p class="auth-sub">Join CareerGenie AI with one account for every module.</p>
+
+            <label for="full_name">Full Name</label>
+            <input type="text" id="full_name" placeholder="Enter your full name" autocomplete="name" required>
+
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="Choose a unique username" autocomplete="username" required>
+
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="you@example.com" autocomplete="email" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Min 8 chars, letters &amp; numbers" autocomplete="new-password" required>
+            <div class="pw-hint">At least 8 characters including a letter and a number.</div>
+
+            <label for="confirm_password">Confirm Password</label>
+            <input type="password" id="confirm_password" placeholder="Re-enter your password" autocomplete="new-password" required>
+
+            <button type="submit" id="signupBtn">Create Account</button>
+
+            <p class="auth-msg" id="signupMessage" role="alert" aria-live="polite"></p>
+
+            <p>Already have an account? <a href="Login.html">Sign in</a></p>
+            <p><a href="home.html">&larr; Back to Home</a></p>
+        </form>
+    </div>
+
+    <script src="/frontend/js/config.js"></script>
+    <script>
+        (function () {
+            "use strict";
+            var form = document.getElementById("signupForm");
+            var msg = document.getElementById("signupMessage");
+            var btn = document.getElementById("signupBtn");
+
+            function showMsg(text, kind) {
+                msg.textContent = text;
+                msg.className = "auth-msg" + (kind ? " " + kind : "");
+            }
+
+            form.addEventListener("submit", async function (e) {
+                e.preventDefault();
+                var fullName = document.getElementById("full_name").value.trim();
+                var username = document.getElementById("username").value.trim();
+                var email = document.getElementById("email").value.trim();
+                var password = document.getElementById("password").value;
+                var confirm = document.getElementById("confirm_password").value;
+
+                if (fullName.length < 2) {
+                    showMsg("Please enter your full name (at least 2 characters).", "err");
+                    return;
+                }
+                if (!/^[A-Za-z0-9_.-]{3,40}$/.test(username)) {
+                    showMsg("Username must be 3-40 chars (letters, numbers, ., _, -).", "err");
+                    return;
+                }
+                if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+                    showMsg("Please enter a valid email address.", "err");
+                    return;
+                }
+                if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+                    showMsg("Password must be at least 8 characters with a letter and a number.", "err");
+                    return;
+                }
+                if (password !== confirm) {
+                    showMsg("Password and confirm password do not match.", "err");
+                    return;
+                }
+
+                btn.disabled = true;
+                showMsg("Creating account...", "");
+                try {
+                    var res = await fetch(window.CG_CONFIG.apiUrl("/api/auth/register"), {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "include",
+                        body: JSON.stringify({
+                            full_name: fullName,
+                            username: username,
+                            email: email,
+                            password: password,
+                            confirm_password: confirm,
+                        }),
+                    });
+                    var data = await res.json().catch(function () { return {}; });
+                    if (res.ok && data.status === "success") {
+                        showMsg("Account created! Redirecting to login...", "ok");
+                        setTimeout(function () {
+                            window.location.href = "Login.html?registered=1&user=" + encodeURIComponent(username);
+                        }, 900);
+                    } else {
+                        showMsg(data.message || "Could not create account.", "err");
+                    }
+                } catch (err) {
+                    showMsg("Unable to connect to the server. Make sure CareerGenie AI is running.", "err");
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+        })();
+    </script>
 </body>
 </html>

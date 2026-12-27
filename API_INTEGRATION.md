@@ -1,120 +1,106 @@
-# CareerGenie AI - Integrated API Documentation
+# CareerGenie AI - Unified API Reference
 
-All API endpoints are served by the **single unified Flask backend** (`backend/app.py`) at `http://127.0.0.1:5000` (same origin as the frontend served under `/frontend/*`).
-
-Frontend JavaScript pages use the centralized helper [`frontend/js/config.js`](frontend/js/config.js) (`window.CG_CONFIG.apiUrl(path)`), which resolves to relative same-origin URLs when served by Flask—eliminating CORS issues and hardcoded port mismatches.
+All API endpoints are served by the **single unified Flask backend** (`backend/app.py`) using one common authenticated `users.id` stored in an HttpOnly Flask session cookie (`SameSite=Lax`) with CSRF protection (`X-CSRF-Token` header on all state-changing requests except login/register).
 
 ---
 
-## 1. Health & System
+## 1. Authentication & Session (`/api/auth/*`)
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| `GET` | `/` | Public | Redirects browser HTML requests to `/frontend/home.html`; returns JSON status for API probes. |
-<<<<<<< HEAD
-| `GET` | `/api/health` | Public | Unified health check reporting `resume`, `aptitude`, `coding`, `interview`, `job_preparation`, `adzuna_configured`, and `interview_storage`. |
-=======
-| `GET` | `/api/health` | Public | Unified health check reporting `resume`, `coding`, `interview`, `interview_storage`, and `gemini_configured`. |
->>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
-| `GET` | `/api/check-config` | Public | Checks whether `GEMINI_API_KEY` is configured (never returns the key). |
-| `POST` | `/api/application/shutdown` | Local only | Gracefully shuts down the unified Flask server (`127.0.0.1` / `::1` only). |
+| `POST` | `/api/auth/register` | Public | Creates a new user in `users` (validates Full Name, unique Username, unique Email, password >=8 chars with letter+number, matching Confirm Password). Hashes password with Werkzeug. |
+| `POST` | `/api/auth/login` (alias `/api/admin/login`) | Public | Authenticates with **username or email** + password. Clears old session, sets `session["user_id"] = users.id` and `cg_csrf` cookie. |
+| `POST` | `/api/auth/logout` (alias `/api/logout`) | CSRF | Clears session and removes `cg_csrf` cookie. |
+| `GET` | `/api/auth/status` | Public | Returns `{authenticated, user_id, username, full_name, user, csrf_token}`. |
+| `GET` | `/api/auth/csrf` | Public | Ensures and returns `{csrf_token}` and sets `cg_csrf` cookie. |
+| `GET` | `/api/auth/me` | Required (`401`) | Returns current user profile (`id`, `full_name`, `username`, `email`, `created_at`, `updated_at`). |
+
+Protected HTML pages redirect (`302`) unauthenticated visitors to `/frontend/Login.html?next=<page>`:
+- `/frontend/Progress-Dashboard.html`
+- `/frontend/Resume.html`
+- `/frontend/Aptitude.html`
+- `/frontend/Coding.html` (and `/coding`)
+- `/frontend/Ai-interview.html`
+- `/frontend/Job-Preparation.html`
 
 ---
 
-## 2. Authentication & Session
+## 2. Health & Dashboard
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| `POST` | `/api/admin/login` | Public | Authenticates against `ADMIN_USER_ID` and `ADMIN_PASSWORD` in `.env` using constant-time comparison and creates an HttpOnly Flask session cookie. |
-| `GET` | `/api/auth/status` | Public | Returns `{"authenticated": bool, "user_id": str\|null}` with `Cache-Control: no-store`. |
-| `POST` | `/api/logout` | Public | Clears the server-side session cookie. |
-
-Protected AI Interview HTML access:
-- `GET /frontend/Ai-interview.html` checks server-side session authentication. Unauthenticated visitors are redirected (`302`) to `/frontend/Login.html?next=/frontend/Ai-interview.html`.
-- `GET /frontend/Interview.html` redirects to `/frontend/Ai-interview.html`.
+| `GET` | `/api/health` | Public | Reports `unified`, `database`, `gemini_configured`, and loaded modules. |
+| `GET` | `/api/dashboard/summary` | Required (`401`) | Returns **real database records** for the authenticated user across `users`, `resume_analysis`, `aptitude_scores`, `coding_scores`, `interview_scores`, `job_applications`, `jobprep_match_history`, and merged `recent_activity`. Zero dummy data. |
+| `POST` | `/api/application/shutdown` | Local + CSRF | Stops the unified server locally (`127.0.0.1` / `::1`). |
 
 ---
 
-## 3. Resume Analysis & Context Persistence
+## 3. Resume Analysis (`/api/upload-resume`, `/api/resume/*`)
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| `POST` | `/api/upload-resume` | Optional | Multipart form upload (`resume` field: PDF/DOCX, max 5 MB). Extracts text, calculates estimated ATS score, generates corrections and job role matches. When logged in, automatically persists parsed resume context to `user_resumes` for AI Interview personalization. |
-| `POST` | `/api/analyze-resume` | Optional | Alias of `/api/upload-resume`. |
-| `GET` | `/api/resume/latest` | Required (`401`) | Returns the authenticated user's latest saved resume summary (filename, skills, project count, education, ATS score, rating, recommended roles). |
+| `POST` | `/api/upload-resume` (alias `/api/analyze-resume`) | Required (`401`) + CSRF | Uploads PDF/DOC/DOCX (max 5 MB), scores ATS, saves context to `user_resumes`, and inserts a history record into `resume_analysis`. |
+| `GET` | `/api/resume/latest` | Required (`401`) | Returns latest saved resume summary. |
+| `GET` | `/api/resume/history` | Required (`401`) | Lists previous `resume_analysis` records for the user. |
+| `POST` | `/api/resume/report-pdf` | Required (`401`) + CSRF | Streams downloadable PDF analysis report. |
 
 ---
 
-## 4. AI Interview Module (`/api/interview/*`)
-
-All session endpoints require a verified Flask session cookie (`session["user_id"]`) or an optional HS256 Bearer JWT (`JWT_SECRET_KEY`). **Browser-supplied user IDs and resume payloads are ignored.** Users can only read or modify their own interview sessions (`404` for other users' IDs).
+## 4. Aptitude Test (`/api/aptitude/*`)
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| `GET` | `/api/interview/health` | Public | Reports `ok`, `storage` (`sqlite`/`mysql`/`memory`), `gemini_configured`, `model`, `auth_required`, and question limits. |
-| `GET` | `/api/interview/roles` | Public | Returns suggested roles, experience levels, and interview types (`adaptive`, `technical`, `hr`, `behavioral`). |
-| `GET` | `/api/interview/status` | Public | Backward-compatible integrated-mode status metadata pointing to `/frontend/Ai-interview.html`. |
-| `POST` | `/api/interview/launch` | Public | Backward-compatible navigation metadata returning `/frontend/Ai-interview.html` (or Login URL if unauthenticated). |
-| `POST` | `/api/interview/start` | Required (`401`) | Starts a new interview session. Body: `{"role", "level", "interview_type", "use_resume", "candidate_name"}`. When `use_resume` is true, loads the user's saved resume securely server-side. Generates Q1 via Gemini. |
-| `GET` | `/api/interview/active` | Required (`401`) | Returns the authenticated user's unfinished interview session (if any). |
-| `GET` | `/api/interview/history` | Required (`401`) | Lists up to 30 recent interviews for the authenticated user. |
-| `GET` | `/api/interview/<sid>/question` | Required (`401`) | Returns the current question and progress for session `<sid>`. |
-| `GET` | `/api/interview/<sid>/state` | Required (`401`) | Returns current difficulty, progress, and live dimension scores. |
-| `POST` | `/api/interview/<sid>/answer` | Required (`401`) | Submits an answer: `{"answer", "input_mode": "voice"\|"text", "question_index"}`. Evaluates with Gemini across 5 dimensions, updates difficulty adaptively, stores the turn, and returns either the next follow-up/new question or the final report. |
-| `POST` | `/api/interview/<sid>/end` | Required (`401`) | Ends an active interview early and builds the final report from answers given so far. |
-| `GET` | `/api/interview/<sid>/report` | Required (`401`) | Fetches the completed report JSON for session `<sid>`. |
-
-### AI Error Handling
-- The interview module **never returns fake or dummy questions/evaluations** in production.
-- Missing API key, rejected key (401/403), invalid model (404), rate limit (429), or network errors return HTTP `503` with `{"error": "...", "retryable": true}` so the user sees the exact safe reason without exposing any secret keys.
+| `GET` | `/api/aptitude/dashboard` | Required (`401`) | Returns categories, difficulties, attempt summary, and active test ID. |
+| `POST` | `/api/aptitude/attempts` | Required (`401`) + CSRF | Starts a timed aptitude attempt. |
+| `GET` | `/api/aptitude/attempts/<id>` | Required (`401`) | Resumes an active attempt or returns graded review. |
+| `PUT` | `/api/aptitude/attempts/<id>` | Required (`401`) + CSRF | Autosaves answers and marked questions. |
+| `POST` | `/api/aptitude/attempts/<id>/submit` | Required (`401`) + CSRF | Grades test server-side and saves a new row in `aptitude_scores`. |
+| `GET` | `/api/aptitude/scores` | Required (`401`) | Lists `aptitude_scores` history for the user. |
 
 ---
 
-## 5. Progress Dashboard Summary
+## 5. Coding Practice (`/api/coding/*`)
+
+Requires `X-CSRF-Token` AND `X-CG-Request: 1` on `POST` endpoints.
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-<<<<<<< HEAD
-| `GET` | `/api/dashboard/summary` | Required (`401`) | Aggregates live completed interview count, average interview score, coding solved count, aptitude attempts/average, latest saved resume ATS score, and Job Preparation saved/applied jobs & match stats for the authenticated user. |
-=======
-| `GET` | `/api/dashboard/summary` | Required (`401`) | Aggregates live completed interview count, average interview score, coding solved count, and latest saved resume ATS score for the authenticated user. |
->>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
+| `GET` | `/api/coding/problems` | Required (`401`) | Lists coding challenges, toolchain status, and solved flags. |
+| `POST` | `/api/coding/run` | Required (`401`) + CSRF | Runs code against custom/example input. |
+| `POST` | `/api/coding/submit` | Required (`401`) + CSRF | Grades hidden tests, stores submission in `cc_submissions`, and appends a row in `coding_scores`. |
+| `POST` | `/api/coding/review` | Required (`401`) + CSRF | Optional Gemini AI code review. |
+| `GET` | `/api/coding/history` | Required (`401`) | Recent code submissions. |
+| `GET` | `/api/coding/scores` | Required (`401`) | Lists `coding_scores` history for the user. |
 
 ---
 
-## 6. Coding Practice Module (`/api/coding/*`)
-
-Preserved from the existing backend integration (SQLite `backend/coding.db`).
+## 6. AI Interview (`/api/interview/*`)
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| `GET` | `/coding` | Configurable | Standalone coding practice route (also accessible via `/frontend/Coding.html`). |
-| `GET` | `/api/coding/problems` | Configurable | Lists problems, toolchain availability, and solved status. |
-| `POST` | `/api/coding/run` | Configurable | Runs code against custom or example input (requires `X-CG-Request: 1` header). |
-| `POST` | `/api/coding/submit` | Configurable | Evaluates code against hidden tests and records submission (requires `X-CG-Request: 1`). |
-| `POST` | `/api/coding/review` | Configurable | Requests optional Gemini code review (requires `X-CG-Request: 1`). |
-| `GET` | `/api/coding/history` | Configurable | Returns recent submissions. |
-<<<<<<< HEAD
+| `GET` | `/api/interview/health` | Public | Reports storage mode, Gemini status, and auth mode. |
+| `GET` | `/api/interview/roles` | Public | Suggested roles, experience levels, and interview types. |
+| `POST` | `/api/interview/start` | Required (`401`) + CSRF | Starts adaptive interview using user's server-side saved resume if selected. |
+| `GET` | `/api/interview/active` | Required (`401`) | Returns unfinished session for current user. |
+| `GET` | `/api/interview/history` | Required (`401`) | Lists recent interview sessions. |
+| `POST` | `/api/interview/<sid>/answer` | Required (`401`) + CSRF | Evaluates answer; saves completed interview summary to `interview_scores`. |
+| `POST` | `/api/interview/<sid>/end` | Required (`401`) + CSRF | Ends interview early; saves summary to `interview_scores` if >=1 answer given. |
+| `GET` | `/api/interview/<sid>/report` | Required (`401`) | Fetches completed report. |
+| `GET` | `/api/interview/scores` | Required (`401`) | Lists `interview_scores` history for the user. |
 
 ---
 
-## 7. Job Preparation Module (`/api/jobprep/*`)
-
-Integrated into the main Flask server and reusing `backend/careergenie.db` (or MySQL when `INTERVIEW_STORAGE=mysql`) with tables `jobprep_profiles`, `jobprep_saved_jobs`, and `jobprep_match_history`.
+## 7. Job Preparation (`/api/jobprep/*`)
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| `GET` | `/job-preparation` | Public | Redirects (`302`) to `/frontend/Job-Preparation.html`. |
-| `GET` | `/frontend/JobPreparation.html` | Public | Legacy filename redirect (`302`) to `/frontend/Job-Preparation.html`. |
-| `GET` | `/api/jobprep/health` | Public | Reports `ok`, `storage`, `adzuna_configured`, `country`, `companies_count`, `cache`, and `auth_required`. |
-| `GET` | `/api/jobprep/companies` | Public | Returns the 10 target IT employers and official career portal links. |
-| `GET` | `/api/jobprep/jobs` | Public | Returns cached Adzuna India listings (optional `?refresh=1`, 30s cooldown) or clearly labeled sample listings when API keys are missing/unavailable. |
-| `GET` | `/api/jobprep/profile` | Auth-aware | Returns saved Job Preparation preferences and the authenticated user's latest saved resume summary (`user_resumes`). |
-| `PUT` | `/api/jobprep/profile` | Auth-aware | Saves Job Preparation preferences (skills, education, experience, preferred role, location). |
-| `POST` | `/api/jobprep/recommend` | Auth-aware | Ranks jobs by skill match % and missing skills (accepts `skills` list or `use_resume: true`). Records match history; returns a JSON array. |
-| `GET` | `/api/jobprep/saved` | Auth-aware | Lists saved/applied jobs for the authenticated user. |
-| `POST` | `/api/jobprep/saved` | Auth-aware | Saves a job or updates its status (`saved` \| `applied`) and personal notes. |
-| `DELETE` | `/api/jobprep/saved/<job_id>` | Auth-aware | Removes a saved job belonging to the authenticated user. |
-| `GET` | `/api/jobprep/history` | Auth-aware | Lists up to 20 recent skill-match searches for the authenticated user. |
-=======
->>>>>>> deee3b06782f399e018081ac3fe2da1eaae36aab
+| `GET` | `/api/jobprep/health` | Public | Diagnostics (no secrets). |
+| `GET` | `/api/jobprep/companies` | Required (`401`) | Target 10 IT employers and official career portal links. |
+| `GET` | `/api/jobprep/jobs` | Required (`401`) | Cached Adzuna India listings (optional `?refresh=1`) or labeled sample fallback. |
+| `GET` | `/api/jobprep/profile` | Required (`401`) | Saved preferences + latest saved resume summary. |
+| `PUT` | `/api/jobprep/profile` | Required (`401`) + CSRF | Saves skills/role preferences to `jobprep_profiles`. |
+| `POST` | `/api/jobprep/recommend` | Required (`401`) + CSRF | Skill matching (`skills` list or `use_resume: true`); records `jobprep_match_history`. |
+| `GET` | `/api/jobprep/saved` (alias `/api/jobprep/applications`) | Required (`401`) | Lists `job_applications` for current user. |
+| `POST` | `/api/jobprep/saved` (alias `/api/jobprep/applications`) | Required (`401`) + CSRF | Saves/updates job application status (`saved` \| `applied`) and notes in `job_applications`. |
+| `DELETE` | `/api/jobprep/saved/<job_id>` (alias `/api/jobprep/applications/<job_id>`) | Required (`401`) + CSRF | Removes user's saved job from `job_applications`. |
+| `GET` | `/api/jobprep/history` | Required (`401`) | Lists recent skill-match searches. |

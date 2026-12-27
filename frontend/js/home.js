@@ -315,4 +315,38 @@
     /* ---------- Misc ---------- */
     const year = $("#year");
     if (year) year.textContent = new Date().getFullYear();
+
+    /* ---------- Reflect logged-in user in navbar ---------- */
+    (async () => {
+        const authBox = $(".nav-auth");
+        if (!authBox) return;
+        try {
+            const res = await fetch(AUTH_STATUS_URL, {
+                credentials: "include",
+                headers: { Accept: "application/json" },
+                cache: "no-store",
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data.authenticated || !data.user) return;
+            authBox.replaceChildren();
+            const dash = document.createElement("a");
+            dash.href = "Progress-Dashboard.html";
+            dash.className = "btn btn-outline nav-cta";
+            dash.style.whiteSpace = "nowrap";
+            dash.title = `${data.user.full_name} (@${data.user.username})`;
+            dash.textContent = `@${data.user.username}`;
+            const out = document.createElement("button");
+            out.type = "button";
+            out.className = "btn btn-primary nav-cta";
+            out.style.whiteSpace = "nowrap";
+            out.textContent = "Logout";
+            out.addEventListener("click", () => {
+                if (CFG.logout) CFG.logout("/frontend/home.html");
+            });
+            authBox.append(dash, out);
+        } catch {
+            // Keep default Login / Sign Up buttons if server is unreachable.
+        }
+    })();
 })();

@@ -66,10 +66,10 @@
   async function verifyAuth() {
     try {
       const data = await requestJson('/api/auth/status');
-      const uid = data.user_id || 'Guest';
-      const isGuest = !data.authenticated || uid === 'dev-user';
-      $('userChip').textContent = isGuest ? 'G' : String(uid)[0].toUpperCase();
-      $('userChip').title = isGuest ? 'Guest mode' : `Signed in as ${uid}`;
+      const label = data.full_name || data.username || String(data.user_id || 'Guest');
+      const isGuest = !data.authenticated;
+      $('userChip').textContent = isGuest ? 'G' : String(label).trim()[0].toUpperCase();
+      $('userChip').title = isGuest ? 'Guest mode' : `Signed in as ${data.full_name || ''} (@${data.username || data.user_id})`;
       const logoutBtn = $('logoutBtn');
       if (logoutBtn) logoutBtn.hidden = isGuest;
       return true;

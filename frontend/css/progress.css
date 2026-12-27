@@ -1,333 +1,527 @@
+/* CareerGenie AI - Dynamic Progress Dashboard Styles */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Segoe UI', sans-serif;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+
+[hidden] {
+    display: none !important;
 }
 
 body {
-    background: #020b20;
+    background:
+        radial-gradient(circle at 0% 10%, rgba(37, 99, 235, 0.28), transparent 40%),
+        radial-gradient(circle at 100% 80%, rgba(6, 182, 212, 0.16), transparent 42%),
+        #020b20;
     color: #ffffff;
+    min-height: 100vh;
 }
 
 .navbar {
-    background: #03102b;
-    padding: 18px 6%;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(3, 16, 43, 0.92);
+    backdrop-filter: blur(12px);
+    padding: 14px 5%;
     display: flex;
     justify-content: space-between;
     align-items: center;
     border-bottom: 1px solid #12345a;
     flex-wrap: wrap;
-    gap: 15px;
+    gap: 12px;
 }
 
 .logo {
-    font-size: 23px;
-    font-weight: bold;
-    color: white;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 21px;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;
+    white-space: nowrap;
 }
 
 .logo i, .logo span {
-    color: #168cff;
+    color: #22d3ee;
 }
 
 nav {
     display: flex;
-    gap: 28px;
+    flex-wrap: wrap;
+    gap: 16px;
 }
 
 nav a {
     text-decoration: none;
     color: #b8c7dc;
-    transition: 0.3s;
+    font-size: 14px;
+    transition: color 0.2s;
 }
 
 nav a:hover, nav a.active {
-    color: #168cff;
+    color: #22d3ee;
+    font-weight: 600;
+}
+
+.nav-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
 .profile {
-    color: #b8c7dc;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #dbeafe;
+    font-size: 14px;
 }
 
 .profile i {
-    color: #168cff;
-    font-size: 22px;
-    margin-right: 6px;
+    color: #22d3ee;
+    font-size: 19px;
+}
+
+.logout-btn {
+    background: rgba(248, 113, 113, 0.14);
+    color: #fecaca;
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.logout-btn:hover {
+    background: rgba(248, 113, 113, 0.28);
 }
 
 .container {
-    width: 88%;
-    margin: 40px auto;
+    width: min(1220px, 92%);
+    margin: 32px auto 48px;
+}
+
+.dash-alert {
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    border-radius: 10px;
+    background: rgba(127, 29, 29, 0.45);
+    border: 1px solid rgba(248, 113, 113, 0.5);
+    color: #fee2e2;
 }
 
 .welcome {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 35px;
+    margin-bottom: 26px;
     flex-wrap: wrap;
-    gap: 15px;
+    gap: 16px;
 }
 
 .welcome h1 {
-    font-size: 30px;
-    margin-bottom: 10px;
+    font-size: clamp(24px, 3vw, 32px);
+    margin-bottom: 6px;
 }
 
-.welcome p, .date {
+.welcome p {
     color: #b8c7dc;
+    font-size: 15px;
 }
 
-.date {
+.user-meta-card {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
     background: #071a35;
-    padding: 12px 18px;
-    border-radius: 8px;
+    padding: 14px 20px;
+    border-radius: 12px;
     border: 1px solid #12345a;
+}
+
+.user-meta-card > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.meta-lbl {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+}
+
+.user-meta-card strong {
+    font-size: 14px;
+    color: #22d3ee;
 }
 
 .stats {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
 }
 
-.card, .panel {
-    background: #071a35;
-    padding: 24px;
+.card, .panel, .metric-card {
+    background: rgba(7, 26, 53, 0.86);
+    padding: 22px;
     border: 1px solid #12345a;
     border-radius: 12px;
-    transition: 0.3s;
+    transition: border-color 0.25s, transform 0.25s;
 }
 
-.card:hover, .panel:hover {
-    transform: translateY(-5px);
+.card:hover, .panel:hover, .metric-card:hover {
     border-color: #168cff;
-    box-shadow: 0 8px 25px rgba(22,140,255,0.12);
 }
 
 .card-icon {
-    width: 45px;
-    height: 45px;
-    background: rgba(22,140,255,0.15);
-    color: #168cff;
+    width: 42px;
+    height: 42px;
+    background: rgba(22, 140, 255, 0.16);
+    color: #22d3ee;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 10px;
-    font-size: 20px;
-    margin-bottom: 18px;
+    font-size: 19px;
+    margin-bottom: 14px;
 }
 
 .card h3 {
     color: #b8c7dc;
-    font-size: 15px;
-    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 6px;
 }
 
 .card h2 {
-    font-size: 30px;
-    color: #168cff;
-    margin-bottom: 12px;
+    font-size: 28px;
+    margin-bottom: 8px;
+    color: #fff;
 }
 
 .card p {
-    color: #b8c7dc;
+    color: #94a3b8;
     font-size: 13px;
-    margin-top: 10px;
-}
-
-.progress {
-    height: 8px;
-    background: #12345a;
-    border-radius: 10px;
-    overflow: hidden;
-    margin-top: 10px;
-}
-
-.progress span {
-    display: block;
-    height: 100%;
-    background: #168cff;
-    border-radius: 10px;
 }
 
 .details {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 22px;
-    margin-top: 30px;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 20px;
+    margin-top: 24px;
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 22px;
 }
 
 .panel h2 {
-    font-size: 20px;
-    margin-bottom: 28px;
+    font-size: 18px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .panel h2 i {
-    color: #168cff;
-    margin-right: 8px;
+    color: #22d3ee;
+}
+
+.panel h3 {
+    font-size: 15px;
+    color: #dbeafe;
+    margin-bottom: 12px;
 }
 
 .skill {
-    margin-bottom: 25px;
+    margin-bottom: 16px;
+}
+
+.skill:last-child {
+    margin-bottom: 0;
 }
 
 .skill-info {
     display: flex;
     justify-content: space-between;
-    color: #b8c7dc;
     font-size: 14px;
+    margin-bottom: 6px;
+    color: #cbd5e1;
 }
 
-.skill-info span:last-child {
-    color: #168cff;
+.progress {
+    width: 100%;
+    height: 9px;
+    background: #102a4e;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0;
+}
+
+.progress span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #168cff, #22d3ee);
+    border-radius: 999px;
+    transition: width 0.5s ease;
 }
 
 .activity-item {
     display: flex;
-    gap: 15px;
-    margin-bottom: 24px;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(18, 52, 90, 0.8);
 }
 
-.activity-item > i {
-    color: #168cff;
-    font-size: 20px;
-    margin-top: 4px;
+.activity-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.activity-item i {
+    color: #22d3ee;
+    margin-top: 3px;
+    font-size: 16px;
+    flex: none;
 }
 
 .activity-item h4 {
-    font-size: 15px;
-    margin-bottom: 5px;
+    font-size: 14px;
+    margin-bottom: 2px;
+    color: #f1f5f9;
 }
 
 .activity-item p {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.module-section {
+    margin-top: 28px;
+}
+
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.section-head h2 {
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.section-head h2 i {
+    color: #22d3ee;
+}
+
+.section-link {
+    color: #22d3ee;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.section-link:hover {
+    text-decoration: underline;
+}
+
+.three-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.metric-card i {
+    color: #22d3ee;
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+
+.metric-card h3 {
     color: #b8c7dc;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.metric-card h1 {
+    color: #38bdf8;
+    font-size: 28px;
+    margin-bottom: 6px;
+}
+
+.metric-card p {
+    color: #94a3b8;
     font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.table-panel {
+    margin-top: 16px;
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.data-table th,
+.data-table td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(18, 52, 90, 0.8);
+}
+
+.data-table th {
+    color: #94a3b8;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.data-table a {
+    color: #22d3ee;
+    text-decoration: none;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.status-applied {
+    background: rgba(54, 220, 145, 0.16);
+    color: #6ee7b7;
+    border: 1px solid rgba(54, 220, 145, 0.45);
+}
+
+.status-saved {
+    background: rgba(37, 99, 235, 0.24);
+    color: #93c5fd;
+    border: 1px solid rgba(96, 165, 250, 0.45);
+}
+
+.mini-scores {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.mini-scores > div {
+    background: rgba(3, 16, 43, 0.72);
+    border: 1px solid #12345a;
+    border-radius: 9px;
+    padding: 10px;
+    text-align: center;
+}
+
+.mini-scores span {
+    display: block;
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.mini-scores strong {
+    font-size: 18px;
+    color: #22d3ee;
+}
+
+.empty-note {
+    color: #94a3b8;
+    font-size: 13px;
+    padding: 12px 0;
+}
+
+.empty-note a {
+    color: #22d3ee;
+    text-decoration: none;
 }
 
 .goal {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 18px;
     background: #071a35;
     border: 1px solid #12345a;
     border-radius: 12px;
-    padding: 25px;
-    margin-top: 30px;
+    padding: 22px;
+    margin-top: 28px;
 }
 
 .goal > i {
-    font-size: 35px;
-    color: #168cff;
+    font-size: 32px;
+    color: #22d3ee;
 }
 
 .goal h2 {
-    margin-bottom: 8px;
+    margin-bottom: 4px;
+    font-size: 18px;
 }
 
 .goal p {
     color: #b8c7dc;
+    font-size: 14px;
 }
 
 footer {
     text-align: center;
-    padding: 25px;
-    color: #b8c7dc;
+    padding: 22px;
+    color: #94a3b8;
     border-top: 1px solid #12345a;
-    margin-top: 40px;
     font-size: 13px;
 }
 
-@media(max-width: 950px) {
+@media (max-width: 980px) {
     .stats {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .details, .charts-grid {
+        grid-template-columns: 1fr;
     }
 }
 
-@media(max-width: 650px) {
+@media (max-width: 680px) {
+    .stats, .three-cards {
+        grid-template-columns: 1fr;
+    }
+    .mini-scores {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .navbar {
         justify-content: center;
     }
-
     nav {
-        gap: 15px;
-        flex-wrap: wrap;
         justify-content: center;
-    }
-
-    .container {
-        width: 92%;
-    }
-
-    .stats, .details {
-        grid-template-columns: 1fr;
-    }
-
-    .welcome h1 {
-        font-size: 24px;
-    }
-}
-/* Resume Analysis */
-
-.resume-analysis {
-    margin-top: 30px;
-}
-
-.resume-analysis h2 {
-    font-size: 22px;
-    margin-bottom: 20px;
-}
-
-.resume-analysis h2 i {
-    color: #168cff;
-    margin-right: 10px;
-}
-
-.resume-cards {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-}
-
-.resume-card {
-    background: #071a35;
-    border: 1px solid #12345a;
-    padding: 25px;
-    border-radius: 12px;
-    transition: 0.3s;
-}
-
-.resume-card:hover {
-    transform: translateY(-5px);
-    border-color: #168cff;
-    box-shadow: 0 8px 25px rgba(22,140,255,0.15);
-}
-
-.resume-card i {
-    color: #168cff;
-    font-size: 25px;
-    margin-bottom: 15px;
-}
-
-.resume-card h3 {
-    color: #b8c7dc;
-    margin-bottom: 12px;
-}
-
-.resume-card h1 {
-    color: #168cff;
-    font-size: 30px;
-    margin-bottom: 10px;
-}
-
-.resume-card p {
-    color: #b8c7dc;
-    font-size: 13px;
-}
-
-@media(max-width:650px) {
-    .resume-cards {
-        grid-template-columns: 1fr;
     }
 }

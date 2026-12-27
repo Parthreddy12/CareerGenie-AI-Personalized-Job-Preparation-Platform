@@ -521,7 +521,7 @@ class MySQLStore:
 
 
 def make_store():
-    mode = os.getenv("INTERVIEW_STORAGE", "").strip().lower()
+    mode = (os.getenv("DB_ENGINE") or os.getenv("INTERVIEW_STORAGE") or "").strip().lower()
     if mode == "memory":
         log.warning("Interview storage: IN-MEMORY (results are lost on restart).")
         return MemoryStore()

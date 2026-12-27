@@ -22,7 +22,7 @@ if not exist ".venv\Scripts\python.exe" (
 set "PYTHON_EXE=%~dp0.venv\Scripts\python.exe"
 
 echo [1/4] Checking Python dependencies...
-"%PYTHON_EXE%" -c "import flask, werkzeug, flask_cors, dotenv, requests, jwt, pymupdf, pdfplumber, docx, pymysql" >nul 2>&1
+"%PYTHON_EXE%" -c "import flask, werkzeug, flask_cors, dotenv, requests, jwt, pymupdf, pdfplumber, docx, pymysql, cryptography" >nul 2>&1
 if errorlevel 1 (
     echo [ERROR] One or more required Python packages are missing.
     echo Run: .venv\Scripts\pip install -r requirements.txt
@@ -36,12 +36,14 @@ if not exist ".env" (
     echo [WARNING] .env file was not found in the project root.
     echo Copy .env.example to .env and configure:
     echo   GEMINI_API_KEY, FLASK_SECRET_KEY, DB_HOST, DB_USER, DB_PASSWORD, DB_NAME=CareerGenie
+    echo Or set INTERVIEW_STORAGE=sqlite in .env for local testing without MySQL.
+    echo Starting without .env defaults to local SQLite storage with AI disabled.
     echo.
 )
 
 set "APP_HOST=127.0.0.1"
 set "APP_PORT=5000"
-for /f "usebackq tokens=1,2 delims=|" %%A in (`.venv\Scripts\python.exe -c "import os; from dotenv import load_dotenv; load_dotenv('.env'); print((os.getenv('HOST') or '127.0.0.1').strip() + '|' + (os.getenv('PORT') or '5000').strip())"`) do (
+for /f "usebackq tokens=1,2 delims=|" %%A in (`.venv\Scripts\python.exe -c "import os; from dotenv import load_dotenv; load_dotenv('.env'); h=(os.getenv('HOST') or '').strip() or '127.0.0.1'; p=(os.getenv('PORT') or '').strip() or '5000'; print(h + '|' + p)"`) do (
     set "APP_HOST=%%A"
     set "APP_PORT=%%B"
 )

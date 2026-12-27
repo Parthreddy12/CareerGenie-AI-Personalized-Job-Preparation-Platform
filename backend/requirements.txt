@@ -1,3 +1,6 @@
+# CareerGenie AI - Unified Dependencies
+# Kept in sync with root requirements.txt (install from project root: pip install -r requirements.txt)
+
 # Core Web Framework & Auth Security
 Flask>=3.0,<4.0
 Werkzeug>=3.0
@@ -11,6 +14,7 @@ PyMuPDF>=1.24
 pdfplumber>=0.11
 python-docx>=1.1
 
-# MySQL Database Drivers (primary CareerGenie database)
+# MySQL Database Drivers & MySQL 8 caching_sha2_password auth support
 PyMySQL>=1.1
+cryptography>=41.0
 mysql-connector-python>=8.0

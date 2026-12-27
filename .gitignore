@@ -2,49 +2,85 @@
 .venv/
 venv/
 env/
+ENV/
+.Python
 
-# Environment variables (never commit real API keys or passwords)
+# Environment variables & secrets (never commit real API keys or passwords)
 .env
 .env.*
+backend/.env
 !.env.example
+*.pem
+*.key
+credentials.json
+secrets.json
 
-# Python cache
+# Python cache & packaging artifacts
 __pycache__/
 *.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+pip-wheel-metadata/
 
 # IDE / editor metadata
 .vscode/
 .idea/
+*.sublime-workspace
+*.sublime-project
 
 # Logs
 *.log
+backend/logs/*
+!backend/logs/.gitkeep
 
-# Uploaded resumes (keep folder structure, ignore user files)
+# Uploaded resumes and user files (keep folder structure, ignore user files)
 backend/uploads/*
 !backend/uploads/.gitkeep
 uploads/*
+!uploads/.gitkeep
 
-# Local databases
+# Local SQLite databases & journals
 *.db
+*.sqlite
 *.sqlite3
 *.db-wal
 *.db-shm
+*.db-journal
+*.sqlite3-wal
+*.sqlite3-shm
 
-# Operating system files
+# Operating system & temporary files
 .DS_Store
 Thumbs.db
 Desktop.ini
+ehthumbs.db
 *.swp
+*.swo
+*.tmp
+*.temp
+*.old
+*.orig
 
-# Archives and backups
+# Archives, backups & database dumps (keep sql/schema.sql!)
 *.zip
 *.rar
+*.7z
+*.tar
+*.tar.gz
 *.bak
+*.backup
+*.sql.bak
+dump.sql
+backup*.sql
 
 # Test and tool caches
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.tox/
 .coverage
 htmlcov/
 

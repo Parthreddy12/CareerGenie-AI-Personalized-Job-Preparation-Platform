@@ -15,15 +15,16 @@ const store = {
 };
 
 async function api(path, body) {
-  const options = { headers: { "X-CG-Request": "1" }, credentials: "same-origin" };
+  const options = { headers: { "X-CG-Request": "1" }, credentials: "include" };
   if (body) {
     options.method = "POST";
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
   }
+  const url = window.CG_CONFIG ? window.CG_CONFIG.apiUrl("/api/coding" + path) : "/api/coding" + path;
   let res, json;
   try {
-    res = await fetch("/api/coding" + path, options);
+    res = await fetch(url, options);
   } catch {
     throw new Error("Cannot reach the server. Is it running?");
   }
